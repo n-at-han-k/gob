@@ -4,11 +4,6 @@ require "fileutils"
 desc "Default: hello"
 task default: [:hello]
 
-desc "hello"
-task :hello do
-  sh "gob run test/cases/standard-lib-examples/001_hello/main.gob"
-end
-
 namespace :test do
   desc "Run transpilation case tests"
   task :transpilation do
