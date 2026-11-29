@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.10] - 2026-11-29
+
+### Changed
+
+- the `thor` dependency is relaxed from `~> 1.5` to `~> 1.4`, so `gob-lang` installs against thor 1.4 as well as 1.5. A project that shares a bundle with a gem pinned to thor 1.4 — `tmuxinator` pins `~> 1.4.0` — no longer silently resolves to an ancient version of that gem to satisfy both
+
 ## [1.5.9] - 2026-11-29
 
 ### Fixed
@@ -149,7 +155,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - initial release
 
-[Unreleased]: https://github.com/n-at-han-k/gob/compare/v1.5.9...HEAD
+[Unreleased]: https://github.com/n-at-han-k/gob/compare/v1.5.10...HEAD
+[1.5.10]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.10
 [1.5.9]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.9
 [1.5.1]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.1
 [1.5.0]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.0
