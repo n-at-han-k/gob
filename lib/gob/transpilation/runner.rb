@@ -2090,9 +2090,44 @@ module Gob
             # ---
             in SyntaxTree::ClassDeclaration[
               constant: SyntaxTree::ConstRef[ constant: SyntaxTree::Const[value: name] ],
+              superclass: nil,
               bodystmt: SyntaxTree::BodyStmt[ statements: SyntaxTree::Statements[ body: body ] ]
             ]
               [ TypeDecl(name, Fields(body)), *Methods(name, body) ]
+
+            # class FilesTable < Table
+            # type FilesTable struct { Table }
+            # ---
+            in SyntaxTree::ClassDeclaration[
+              constant: SyntaxTree::ConstRef[ constant: SyntaxTree::Const[value: name] ],
+              superclass: SyntaxTree::VarRef[value: SyntaxTree::Const] => superclass,
+              bodystmt: SyntaxTree::BodyStmt[ statements: SyntaxTree::Statements[ body: body ] ]
+            ]
+              [ TypeDecl(name, [EmbeddedField(superclass), *Fields(body)]), *Methods(name, body) ]
+
+            # class Node < fs.Inode
+            # type Node struct { fs.Inode }
+            # ---
+            in SyntaxTree::ClassDeclaration[
+              constant: SyntaxTree::ConstRef[ constant: SyntaxTree::Const[value: name] ],
+              superclass: SyntaxTree::CallNode[
+                operator: SyntaxTree::Period[value: "."],
+                message: SyntaxTree::Const,
+                arguments: nil
+              ] => superclass,
+              bodystmt: SyntaxTree::BodyStmt[ statements: SyntaxTree::Statements[ body: body ] ]
+            ]
+              [ TypeDecl(name, [EmbeddedField(superclass), *Fields(body)]), *Methods(name, body) ]
+
+            # class Path < string
+            # type Path string
+            # ---
+            in SyntaxTree::ClassDeclaration[
+              constant: SyntaxTree::ConstRef[ constant: SyntaxTree::Const[value: name] ],
+              superclass: superclass,
+              bodystmt: SyntaxTree::BodyStmt[ statements: SyntaxTree::Statements[ body: body ] ]
+            ]
+              [ TypeDefinition(name, superclass), *Methods(name, body) ]
 
             in SyntaxTree::DefNode[
               name: { value: name },

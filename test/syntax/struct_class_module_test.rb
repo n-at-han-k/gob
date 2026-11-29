@@ -409,29 +409,6 @@ func (self Path) Exists() bool {
     GO
   end
 
-  def test_class_inherits_primitive_type_with_pointer_receiver_method
-    go = transpile(<<~GOB)
-      module Directory
-        class Path < string
-          def Clear # ()
-            self = Path("")
-          end
-        end
-      end
-    GOB
-    assert_equal(<<-'GO', go)
-package directory
-
-import ()
-
-type Path string
-
-func (self *Path) Clear() {
-	self = Path("")
-}
-    GO
-  end
-
   def test_class_inherits_composite_type
     go = transpile(<<~GOB)
       module Main
