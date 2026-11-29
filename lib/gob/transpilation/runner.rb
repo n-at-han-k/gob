@@ -244,9 +244,6 @@ module Gob
           ]
             [ EmbeddedField(type), *Fields(rest) ]
 
-          # Whatever else shares the body with the fields belongs to another
-          # rule, so the tail carries on alone.
-          # ---
           in [_, *rest]
             Fields(rest)
           end
@@ -740,10 +737,6 @@ module Gob
           # when msg, ok = ch.<<
           # case msg, ok := <-ch:
           # ---
-          # Ruby reads the comma as a when-value separator, so an unparenthesised
-          # comma-ok receive arrives as several arguments: every target but the
-          # last, then the assignment that carries the last target and the
-          # receive. They are one comm clause and are put back together here.
           in SyntaxTree::When[
             arguments: SyntaxTree::Args[ parts: [
               *targets,
@@ -1268,9 +1261,6 @@ module Gob
           # !ok
           # !ok
           # ---
-          # A unary expression is not a variable, so it has to be transpiled as
-          # the expression it is. Without this an "if !ok" predicate reaches
-          # Variable and comes back nil, emitting "if nil".
           in SyntaxTree::Unary
             Statements(node)
 
@@ -2318,10 +2308,6 @@ module Gob
               ))
               ctx.tree.reject! { |node| node.is_a?(SyntaxTree::Go::ImportSpec) }
 
-              # Adjacent declarations of the same kind become one parenthesised
-              # block. Only adjacent ones: a type or a func written between two
-              # `const` declarations keeps its place, and the constants on
-              # either side of it stay in separate blocks.
               [:const, :var].each do |tok|
                 runs = ctx.tree.each_with_object([]) do |node, acc|
                   joinable = (node in SyntaxTree::Go::GenDecl[tok: ^tok]) || (node in SyntaxTree::Go::Comment)
