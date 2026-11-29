@@ -12,15 +12,14 @@ class PointerCastTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(p unsafe.Pointer) {
-      	x := (*byte)(p)
-      }
+func f(p unsafe.Pointer) {
+	x := (*byte)(p)
+}
     GO
   end
 
@@ -35,17 +34,17 @@ class PointerCastTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      	"unsafe"
-      	foo "example.com/pkg/foo"
-      )
+import (
+	foo "example.com/pkg/foo"
+	"unsafe"
+)
 
-      func f(p unsafe.Pointer) {
-      	x := (*foo.Bar)(p)
-      }
+func f(p unsafe.Pointer) {
+	x := (*foo.Bar)(p)
+}
     GO
   end
 
@@ -56,15 +55,14 @@ class PointerCastTest < SyntaxTest
         var :_, C, @@C.(nil)
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type C struct {}
+type C struct{}
 
-      var _ C = (*C)(nil)
+var _ C = (*C)(nil)
     GO
   end
 
@@ -78,14 +76,14 @@ class PointerCastTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "unsafe"
+import "unsafe"
 
-      func f(p *int) unsafe.Pointer {
-      	return unsafe.Pointer(p)
-      }
+func f(p *int) unsafe.Pointer {
+	return unsafe.Pointer(p)
+}
     GO
   end
 end

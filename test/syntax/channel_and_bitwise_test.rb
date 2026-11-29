@@ -7,100 +7,95 @@ class ChannelAndBitwiseTest < SyntaxTest
   def test_channel_receive_no_arg
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           v = ch.<<
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	v := <-ch
-      }
+func f(ch chan int) {
+	v := <-ch
+}
     GO
   end
 
   def test_channel_receive_with_ok
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           v, ok = ch.<<
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	v, ok := <-ch
-      }
+func f(ch chan int) {
+	v, ok := <-ch
+}
     GO
   end
 
   def test_channel_send_paren
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           ch.<<(1)
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	ch <- 1
-      }
+func f(ch chan int) {
+	ch <- 1
+}
     GO
   end
 
   def test_channel_send_command
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           ch.<< 1
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	ch <- 1
-      }
+func f(ch chan int) {
+	ch <- 1
+}
     GO
   end
 
   def test_channel_send_binary_still_works
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           ch << 1
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	ch <- 1
-      }
+func f(ch chan int) {
+	ch <- 1
+}
     GO
   end
 
@@ -109,7 +104,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when msg = ch.<<
             fmt.Println(msg)
@@ -119,19 +114,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case msg := <-ch:
-      			fmt.Println(msg)
-      				default:
-      			fmt.Println("none")
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case msg := <-ch:
+		fmt.Println(msg)
+	default:
+		fmt.Println("none")
+	}
+}
     GO
   end
 
@@ -140,7 +135,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch, msg) # (Chan[string], string)
+        def f(ch, msg) # (chan string, string)
           case
           when ch.<<(msg)
             fmt.Println("sent")
@@ -150,19 +145,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string], msg string) {
-      	select {
-      				case ch <- msg:
-      			fmt.Println("sent")
-      				default:
-      			fmt.Println("no")
-      	}
-      }
+func f(ch chan string, msg string) {
+	select {
+	case ch <- msg:
+		fmt.Println("sent")
+	default:
+		fmt.Println("no")
+	}
+}
     GO
   end
 
@@ -171,7 +166,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(events, event) # (Chan[string], string)
+        def f(events, event) # (chan string, string)
           case
           when events << event
             fmt.Println("sent")
@@ -181,19 +176,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(events Chan[string], event string) {
-      	select {
-      				case events <- event:
-      			fmt.Println("sent")
-      				case <-ctx.Done():
-      			fmt.Println("done")
-      	}
-      }
+func f(events chan string, event string) {
+	select {
+	case events <- event:
+		fmt.Println("sent")
+	case <-ctx.Done():
+		fmt.Println("done")
+	}
+}
     GO
   end
 
@@ -202,7 +197,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when ch.<<
             fmt.Println("got")
@@ -210,17 +205,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case <-ch:
-      			fmt.Println("got")
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case <-ch:
+		fmt.Println("got")
+	}
+}
     GO
   end
 
@@ -229,7 +224,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(events, event) # (Chan[string], string)
+        def f(events, event) # (chan string, string)
           case
           when events.←.event
             fmt.Println("sent")
@@ -239,19 +234,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(events Chan[string], event string) {
-      	select {
-      				case events <- event:
-      			fmt.Println("sent")
-      				case <-ctx.Done():
-      			fmt.Println("done")
-      	}
-      }
+func f(events chan string, event string) {
+	select {
+	case events <- event:
+		fmt.Println("sent")
+	case <-ctx.Done():
+		fmt.Println("done")
+	}
+}
     GO
   end
 
@@ -260,7 +255,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when ←.ch
             fmt.Println("got")
@@ -268,17 +263,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case <-ch:
-      			fmt.Println("got")
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case <-ch:
+		fmt.Println("got")
+	}
+}
     GO
   end
 
@@ -290,15 +285,14 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(x int) int {
-      	return ^x
-      }
+func f(x int) int {
+	return ^x
+}
     GO
   end
 
@@ -310,55 +304,52 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(a int, b int) int {
-      	return a &^ b
-      }
+func f(a int, b int) int {
+	return a &^ b
+}
     GO
   end
 
   def test_arrow_receive
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           v = ←ch
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	v := <-ch
-      }
+func f(ch chan int) {
+	v := <-ch
+}
     GO
   end
 
   def test_arrow_send
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           ch ← 1
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	ch <- 1
-      }
+func f(ch chan int) {
+	ch <- 1
+}
     GO
   end
 
@@ -369,7 +360,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when v, ok = ch.<<
             fmt.Println(v, ok)
@@ -377,17 +368,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v, ok := <-ch:
-      			fmt.Println(v, ok)
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v, ok := <-ch:
+		fmt.Println(v, ok)
+	}
+}
     GO
   end
 
@@ -396,7 +387,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when v, ok = ←.ch
             fmt.Println(v, ok)
@@ -404,17 +395,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v, ok := <-ch:
-      			fmt.Println(v, ok)
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v, ok := <-ch:
+		fmt.Println(v, ok)
+	}
+}
     GO
   end
 
@@ -425,7 +416,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(a, b, c) # (Chan[int], Chan[int], Chan[int])
+        def f(a, b, c) # (chan int, chan int, chan int)
           case
           when x = a.<<
             fmt.Println("a", x)
@@ -437,21 +428,21 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(a Chan[int], b Chan[int], c Chan[int]) {
-      	select {
-      				case x := <-a:
-      			fmt.Println("a", x)
-      				case y, ok := <-b:
-      			fmt.Println("b", y, ok)
-      				case z := <-c:
-      			fmt.Println("c", z)
-      	}
-      }
+func f(a chan int, b chan int, c chan int) {
+	select {
+	case x := <-a:
+		fmt.Println("a", x)
+	case y, ok := <-b:
+		fmt.Println("b", y, ok)
+	case z := <-c:
+		fmt.Println("c", z)
+	}
+}
     GO
   end
 
@@ -460,7 +451,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(a, b, c) # (Chan[int], Chan[int], Chan[int])
+        def f(a, b, c) # (chan int, chan int, chan int)
           case
           when x = ←.a
             fmt.Println("a", x)
@@ -472,21 +463,21 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(a Chan[int], b Chan[int], c Chan[int]) {
-      	select {
-      				case x := <-a:
-      			fmt.Println("a", x)
-      				case y, ok := <-b:
-      			fmt.Println("b", y, ok)
-      				case z := <-c:
-      			fmt.Println("c", z)
-      	}
-      }
+func f(a chan int, b chan int, c chan int) {
+	select {
+	case x := <-a:
+		fmt.Println("a", x)
+	case y, ok := <-b:
+		fmt.Println("b", y, ok)
+	case z := <-c:
+		fmt.Println("c", z)
+	}
+}
     GO
   end
 
@@ -497,7 +488,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(queue, ctx) # (Chan[string], context.Context)
+        def f(queue, ctx) # (chan string, context.Context)
           case
           when event, ok = queue.<<
             fmt.Println(event, ok)
@@ -507,19 +498,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(queue Chan[string], ctx context.Context) {
-      	select {
-      				case event, ok := <-queue:
-      			fmt.Println(event, ok)
-      				case <-ctx.Done():
-      			fmt.Println("done")
-      	}
-      }
+func f(queue chan string, ctx context.Context) {
+	select {
+	case event, ok := <-queue:
+		fmt.Println(event, ok)
+	case <-ctx.Done():
+		fmt.Println("done")
+	}
+}
     GO
   end
 
@@ -528,7 +519,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(queue, ctx) # (Chan[string], context.Context)
+        def f(queue, ctx) # (chan string, context.Context)
           case
           when event, ok = ←.queue
             fmt.Println(event, ok)
@@ -538,39 +529,38 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(queue Chan[string], ctx context.Context) {
-      	select {
-      				case event, ok := <-queue:
-      			fmt.Println(event, ok)
-      				case <-ctx.Done():
-      			fmt.Println("done")
-      	}
-      }
+func f(queue chan string, ctx context.Context) {
+	select {
+	case event, ok := <-queue:
+		fmt.Println(event, ok)
+	case <-ctx.Done():
+		fmt.Println("done")
+	}
+}
     GO
   end
 
   def test_channel_receive_with_ok_arrow
     go = transpile(<<~GOB)
       module Main
-        def f(ch) # (Chan[int])
+        def f(ch) # (chan int)
           v, ok = ←ch
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(ch Chan[int]) {
-      	v, ok := <-ch
-      }
+func f(ch chan int) {
+	v, ok := <-ch
+}
     GO
   end
 
@@ -579,7 +569,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when v, ok = ch.<<
             fmt.Println(v, ok)
@@ -589,19 +579,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v, ok := <-ch:
-      			fmt.Println(v, ok)
-      				default:
-      			fmt.Println("none")
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v, ok := <-ch:
+		fmt.Println(v, ok)
+	default:
+		fmt.Println("none")
+	}
+}
     GO
   end
 
@@ -613,7 +603,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when (v = ch.<<)
             fmt.Println(v)
@@ -621,17 +611,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v := <-ch:
-      			fmt.Println(v)
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v := <-ch:
+		fmt.Println(v)
+	}
+}
     GO
   end
 
@@ -640,7 +630,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when (v, ok = ch.<<)
             fmt.Println(v, ok)
@@ -648,17 +638,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v, ok := <-ch:
-      			fmt.Println(v, ok)
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v, ok := <-ch:
+		fmt.Println(v, ok)
+	}
+}
     GO
   end
 
@@ -667,7 +657,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when (v = ←.ch)
             fmt.Println(v)
@@ -675,17 +665,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v := <-ch:
-      			fmt.Println(v)
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v := <-ch:
+		fmt.Println(v)
+	}
+}
     GO
   end
 
@@ -694,7 +684,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when (v, ok = ←.ch)
             fmt.Println(v, ok)
@@ -702,17 +692,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v, ok := <-ch:
-      			fmt.Println(v, ok)
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v, ok := <-ch:
+		fmt.Println(v, ok)
+	}
+}
     GO
   end
 
@@ -721,7 +711,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(a, b, c) # (Chan[int], Chan[int], Chan[int])
+        def f(a, b, c) # (chan int, chan int, chan int)
           case
           when (x = a.<<)
             fmt.Println("a", x)
@@ -733,21 +723,21 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(a Chan[int], b Chan[int], c Chan[int]) {
-      	select {
-      				case x := <-a:
-      			fmt.Println("a", x)
-      				case y, ok := <-b:
-      			fmt.Println("b", y, ok)
-      				case z := <-c:
-      			fmt.Println("c", z)
-      	}
-      }
+func f(a chan int, b chan int, c chan int) {
+	select {
+	case x := <-a:
+		fmt.Println("a", x)
+	case y, ok := <-b:
+		fmt.Println("b", y, ok)
+	case z := <-c:
+		fmt.Println("c", z)
+	}
+}
     GO
   end
 
@@ -756,7 +746,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(queue, ctx) # (Chan[string], context.Context)
+        def f(queue, ctx) # (chan string, context.Context)
           case
           when (event, ok = queue.<<)
             fmt.Println(event, ok)
@@ -766,19 +756,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(queue Chan[string], ctx context.Context) {
-      	select {
-      				case event, ok := <-queue:
-      			fmt.Println(event, ok)
-      				case <-ctx.Done():
-      			fmt.Println("done")
-      	}
-      }
+func f(queue chan string, ctx context.Context) {
+	select {
+	case event, ok := <-queue:
+		fmt.Println(event, ok)
+	case <-ctx.Done():
+		fmt.Println("done")
+	}
+}
     GO
   end
 
@@ -787,7 +777,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(queue, ctx) # (Chan[string], context.Context)
+        def f(queue, ctx) # (chan string, context.Context)
           case
           when (event, ok = ←.queue)
             fmt.Println(event, ok)
@@ -797,19 +787,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(queue Chan[string], ctx context.Context) {
-      	select {
-      				case event, ok := <-queue:
-      			fmt.Println(event, ok)
-      				case <-ctx.Done():
-      			fmt.Println("done")
-      	}
-      }
+func f(queue chan string, ctx context.Context) {
+	select {
+	case event, ok := <-queue:
+		fmt.Println(event, ok)
+	case <-ctx.Done():
+		fmt.Println("done")
+	}
+}
     GO
   end
 
@@ -818,7 +808,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when (v, ok = ch.<<)
             fmt.Println(v, ok)
@@ -828,19 +818,19 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case v, ok := <-ch:
-      			fmt.Println(v, ok)
-      				default:
-      			fmt.Println("none")
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case v, ok := <-ch:
+		fmt.Println(v, ok)
+	default:
+		fmt.Println("none")
+	}
+}
     GO
   end
 
@@ -850,7 +840,7 @@ class ChannelAndBitwiseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch, msg) # (Chan[string], string)
+        def f(ch, msg) # (chan string, string)
           case
           when (ch.<<(msg))
             fmt.Println("sent")
@@ -858,17 +848,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string], msg string) {
-      	select {
-      				case ch <- msg:
-      			fmt.Println("sent")
-      	}
-      }
+func f(ch chan string, msg string) {
+	select {
+	case ch <- msg:
+		fmt.Println("sent")
+	}
+}
     GO
   end
 end

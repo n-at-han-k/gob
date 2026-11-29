@@ -9,16 +9,15 @@ class StructClassModuleTest < SyntaxTest
         var Person = Struct.new(Name: string, Age: int)
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	Name string
-      	Age int
-      }
+type Person struct {
+	Name string
+	Age  int
+}
     GO
   end
 
@@ -30,15 +29,14 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	Name string `json:"name"`
-      }
+type Person struct {
+	Name string `json:"name"`
+}
     GO
   end
 
@@ -50,15 +48,14 @@ class StructClassModuleTest < SyntaxTest
         )
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	Name string `json:"name"`
-      }
+type Person struct {
+	Name string `json:"name"`
+}
     GO
   end
 
@@ -71,15 +68,14 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
     GO
   end
 
@@ -95,16 +91,15 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Vfs interface {
-      	Exists(filePath string) bool
-      	Stat(filePath string) (FileStat, error)
-      }
+type Vfs interface {
+	Exists(filePath string) bool
+	Stat(filePath string) (FileStat, error)
+}
     GO
   end
 
@@ -125,23 +120,22 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
 
-      type Hello struct {
-      	Greeter
-      }
+type Hello struct {
+	Greeter
+}
 
-      func (self *Hello) Greet(name string) string {
-      	return name
-      }
+func (self *Hello) Greet(name string) string {
+	return name
+}
     GO
   end
 
@@ -172,32 +166,31 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
 
-      type Named interface {
-      	Name() string
-      }
+type Named interface {
+	Name() string
+}
 
-      type Hello struct {
-      	Greeter
-      	Named
-      }
+type Hello struct {
+	Greeter
+	Named
+}
 
-      func (self *Hello) Greet(name string) string {
-      	return name
-      }
+func (self *Hello) Greet(name string) string {
+	return name
+}
 
-      func (self *Hello) Name() string {
-      	return "hello"
-      }
+func (self *Hello) Name() string {
+	return "hello"
+}
     GO
   end
 
@@ -210,16 +203,15 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package vfs
+    assert_equal(<<-'GO', go)
+package vfs
 
-      import (
-      )
+import ()
 
-      type Node struct {
-      	fs.Inode
-      	Root string
-      }
+type Node struct {
+	fs.Inode
+	Root string
+}
     GO
   end
 
@@ -229,16 +221,15 @@ class StructClassModuleTest < SyntaxTest
         var container = Struct.new(base, str: string)
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type container struct {
-      	base
-      	str string
-      }
+type container struct {
+	base
+	str string
+}
     GO
   end
 
@@ -255,19 +246,18 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
 
-      type Hello struct {
-      	Greeter
-      }
+type Hello struct {
+	Greeter
+}
     GO
   end
 
@@ -286,20 +276,19 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
 
-      type Hello struct {
-      	Greeter
-      	Name string
-      }
+type Hello struct {
+	Greeter
+	Name string
+}
     GO
   end
 
@@ -322,24 +311,23 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
 
-      type Named interface {
-      	Name() string
-      }
+type Named interface {
+	Name() string
+}
 
-      type Hello struct {
-      	Greeter
-      	Named
-      }
+type Hello struct {
+	Greeter
+	Named
+}
     GO
   end
 
@@ -362,24 +350,23 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Greeter interface {
-      	Greet(string) string
-      }
+type Greeter interface {
+	Greet(string) string
+}
 
-      type Hello struct {
-      	Greeter
-      	Name string
-      }
+type Hello struct {
+	Greeter
+	Name string
+}
 
-      func build(g Greeter) Hello {
-      	return Hello{Greeter: g, Name: "hi"}
-      }
+func build(g Greeter) Hello {
+	return Hello{Greeter: g, Name: "hi"}
+}
     GO
   end
 end

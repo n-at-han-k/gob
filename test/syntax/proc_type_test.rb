@@ -10,13 +10,12 @@ class ProcTypeTest < SyntaxTest
         var :f, Proc[[bool]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var f func() bool
+var f func() bool
     GO
   end
 
@@ -26,13 +25,12 @@ class ProcTypeTest < SyntaxTest
         var :f, Proc[int, [bool]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var f func(int) bool
+var f func(int) bool
     GO
   end
 
@@ -42,13 +40,12 @@ class ProcTypeTest < SyntaxTest
         var :f, Proc[int, string, [bool]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var f func(int, string) bool
+var f func(int, string) bool
     GO
   end
 
@@ -58,13 +55,12 @@ class ProcTypeTest < SyntaxTest
         var :f, Proc[int, [bool, error]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var f func(int) (bool, error)
+var f func(int) (bool, error)
     GO
   end
 end

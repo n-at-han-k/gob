@@ -10,13 +10,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Array[Array[int]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x [][]int
+var x [][]int
     GO
   end
 
@@ -26,13 +25,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Array[int]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x map[string][]int
+var x map[string][]int
     GO
   end
 
@@ -42,13 +40,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Hash[string, int]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x map[string]map[string]int
+var x map[string]map[string]int
     GO
   end
 
@@ -58,13 +55,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Array[Hash[string, int]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x []map[string]int
+var x []map[string]int
     GO
   end
 
@@ -74,13 +70,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Proc[int, [bool]]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x map[string]func(int) bool
+var x map[string]func(int) bool
     GO
   end
 
@@ -90,13 +85,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Array[Hash[string, int]]]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x map[string][]map[string]int
+var x map[string][]map[string]int
     GO
   end
 
@@ -106,13 +100,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Array[Array[int, 4], 8]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x [8][4]int
+var x [8][4]int
     GO
   end
 
@@ -122,13 +115,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Struct[]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x struct {}
+var x struct{}
     GO
   end
 
@@ -138,13 +130,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Class[]
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x struct {}
+var x struct{}
     GO
   end
 
@@ -154,13 +145,12 @@ class ComplexTypeTest < SyntaxTest
         var :x, Struct
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var x struct {}
+var x struct{}
     GO
   end
 
@@ -170,13 +160,12 @@ class ComplexTypeTest < SyntaxTest
         var armFits = Class.new(Array[struct, 1])
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type armFits [1]struct {}
+type armFits [1]struct{}
     GO
   end
 end

@@ -3,6 +3,7 @@
 $LOAD_PATH.unshift(File.expand_path("../../../lib", __dir__))
 
 require "gob"
+require "go_formatter"
 require "syntax_tree"
 require "syntax_tree/go"
 require "minitest/autorun"
@@ -12,10 +13,23 @@ require_relative "syntax_reporter"
 Minitest::Reporters.use! [Gob::SyntaxReporter.new(color: true, location: true)]
 
 class SyntaxTest < Minitest::Test
+  # Mirrors the CLI: transpile, then gofmt. The tests assert what actually
+  # lands on disk, so the expected Go reads as canonical Go rather than as
+  # the emitter's unformatted intermediate.
+  # ---
   def transpile(src)
     @last_source = src
     @last_ruby_ast = SyntaxTree.parse(src)
-    Gob.transpile_to_go(src, path: "test.gob", check: false)
+    go = Gob.transpile_to_go(src, path: "test.gob", check: false)
+
+    # A few cases transpile a bare statement, which is not a parseable Go
+    # file on its own, so there is nothing for gofmt to format.
+    # ---
+    begin
+      GoFormatter.format(go)
+    rescue GoFormatter::Error
+      go
+    end
   end
 
   # The syntax tests assert the whole emitted file, so a failure is a

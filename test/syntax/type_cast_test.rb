@@ -13,49 +13,46 @@ class TypeCastTest < SyntaxTest
 
   def test_byte_slice_cast_of_local
     go = transpile('b = Array[byte].(line)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var b = ([]byte)(line)
+var b = ([]byte)(line)
     GO
   end
 
   def test_byte_slice_cast_of_call
     go = transpile('b = Array[byte].(strconv.Itoa(pid))')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var b = ([]byte)(strconv.Itoa(pid))
+var b = ([]byte)(strconv.Itoa(pid))
     GO
   end
 
   def test_byte_slice_cast_as_argument
     go = transpile('_, werr = self.conn.Write(Array[byte].(payload))')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import (
+)
 
-      _, werr := self.conn.Write(([]byte)(payload))
+_, werr := self.conn.Write(([]byte)(payload))
     GO
   end
 
   def test_byte_slice_cast_nested_in_call
     go = transpile('err = json.Unmarshal(Array[byte].(raw), @cred)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var err = json.Unmarshal(([]byte)(raw), &cred)
+var err = json.Unmarshal(([]byte)(raw), &cred)
     GO
   end
 
@@ -63,25 +60,23 @@ class TypeCastTest < SyntaxTest
 
   def test_map_cast
     go = transpile('m = Hash[string, int].(counts)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var m = (map[string]int)(counts)
+var m = (map[string]int)(counts)
     GO
   end
 
   def test_chan_cast
     go = transpile('c = Chan[int].(ch)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var c = (chan int)(ch)
+var c = (chan int)(ch)
     GO
   end
 
@@ -89,49 +84,45 @@ class TypeCastTest < SyntaxTest
 
   def test_string_conversion
     go = transpile('s = string(b)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var s = string(b)
+var s = string(b)
     GO
   end
 
   def test_int64_conversion
     go = transpile('total = int64(n)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var total = int64(n)
+var total = int64(n)
     GO
   end
 
   def test_qualified_type_conversion
     go = transpile('sep = string(os.PathSeparator)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var sep = string(os.PathSeparator)
+var sep = string(os.PathSeparator)
     GO
   end
 
   def test_conversion_of_self
     go = transpile('p = string(self)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var p = string(self)
+var p = string(self)
     GO
   end
 
@@ -139,37 +130,37 @@ class TypeCastTest < SyntaxTest
 
   def test_assertion_to_named_type
     go = transpile('cmd, _ = req["cmd"].(string)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import (
+)
 
-      cmd, _ := req["cmd"].(string)
+cmd, _ := req["cmd"].(string)
     GO
   end
 
   def test_assertion_to_map_type
     go = transpile('args, _ = req["args"].(Hash[string, any])')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import (
+)
 
-      args, _ := req["args"].(map[string]any)
+args, _ := req["args"].(map[string]any)
     GO
   end
 
   def test_assertion_discarding_ok
     go = transpile('status, _ = args["status"].(string)')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import (
+)
 
-      status, _ := args["status"].(string)
+status, _ := args["status"].(string)
     GO
   end
 
@@ -177,13 +168,12 @@ class TypeCastTest < SyntaxTest
 
   def test_cast_wrapping_conversion
     go = transpile('b = Array[byte].(fmt.Sprintf("%s:%s\n", msg, string(payload)))')
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      var b = ([]byte)(fmt.Sprintf("%s:%s\n", msg, string(payload)))
+var b = ([]byte)(fmt.Sprintf("%s:%s\n", msg, string(payload)))
     GO
   end
 end

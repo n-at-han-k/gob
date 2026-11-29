@@ -15,18 +15,17 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(err error) bool {
-      	if err != nil {
-      		return true
-      	}
-      	return false
-      }
+func f(err error) bool {
+	if err != nil {
+		return true
+	}
+	return false
+}
     GO
   end
 
@@ -41,25 +40,24 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(err error) bool {
-      	if err == nil {
-      		return true
-      	}
-      	return false
-      }
+func f(err error) bool {
+	if err == nil {
+		return true
+	}
+	return false
+}
     GO
   end
 
   def test_if_assign_guard
     go = transpile(<<~GOB)
       module Main
-        def f(m) # (Hash[string, int]) -> int
+        def f(m) # (map[string]int) -> int
           if v = m["k"]
             return v
           end
@@ -67,25 +65,24 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(m Hash[string, int]) int {
-      	if v := m["k"]; v {
-      		return v
-      	}
-      	return 0
-      }
+func f(m map[string]int) int {
+	if v := m["k"]; v {
+		return v
+	}
+	return 0
+}
     GO
   end
 
   def test_if_assign_and_guard
     go = transpile(<<~GOB)
       module Main
-        def f(m) # (Hash[string, int]) -> int
+        def f(m) # (map[string]int) -> int
           if v = m["k"] && v > 0
             return v
           end
@@ -93,25 +90,24 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(m Hash[string, int]) int {
-      	if v := m["k"]; v > 0 {
-      		return v
-      	}
-      	return 0
-      }
+func f(m map[string]int) int {
+	if v := m["k"]; v > 0 {
+		return v
+	}
+	return 0
+}
     GO
   end
 
   def test_if_massign_guard
     go = transpile(<<~GOB)
       module Main
-        def f(m) # (Hash[string, int]) -> int
+        def f(m) # (map[string]int) -> int
           if (v, ok = m["k"])
             return v
           end
@@ -119,18 +115,17 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(m Hash[string, int]) int {
-      	if v, ok := m["k"]; ok {
-      		return v
-      	}
-      	return 0
-      }
+func f(m map[string]int) int {
+	if v, ok := m["k"]; ok {
+		return v
+	}
+	return 0
+}
     GO
   end
 
@@ -148,21 +143,20 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(x int) string {
-      	if x > 0 {
-      		return "pos"
-      	} else if x < 0 {
-      		return "neg"
-      	} else {
-      		return "zero"
-      	}
-      }
+func f(x int) string {
+	if x > 0 {
+		return "pos"
+	} else if x < 0 {
+		return "neg"
+	} else {
+		return "zero"
+	}
+}
     GO
   end
 
@@ -181,22 +175,21 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(x int) string {
-      	switch x {
-      				case 1:
-      			return "one"
-      				case 2:
-      			return "two"
-      				default:
-      			return "other"
-      	}
-      }
+func f(x int) string {
+	switch x {
+	case 1:
+		return "one"
+	case 2:
+		return "two"
+	default:
+		return "other"
+	}
+}
     GO
   end
 
@@ -215,22 +208,21 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func f(x any) string {
-      	switch v := x.(type) {
-      				case string:
-      			return v
-      				case int:
-      			return "int"
-      				default:
-      			return "other"
-      	}
-      }
+func f(x any) string {
+	switch v := x.(type) {
+	case string:
+		return v
+	case int:
+		return "int"
+	default:
+		return "other"
+	}
+}
     GO
   end
 
@@ -239,7 +231,7 @@ class IfCaseTest < SyntaxTest
       require "fmt"
 
       module Main
-        def f(ch) # (Chan[string])
+        def f(ch) # (chan string)
           case
           when msg = ch.<<
             fmt.Println(msg)
@@ -249,19 +241,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import "fmt"
+import "fmt"
 
-      func f(ch Chan[string]) {
-      	select {
-      				case msg := <-ch:
-      			fmt.Println(msg)
-      				default:
-      			fmt.Println("none")
-      	}
-      }
+func f(ch chan string) {
+	select {
+	case msg := <-ch:
+		fmt.Println(msg)
+	default:
+		fmt.Println("none")
+	}
+}
     GO
   end
 end

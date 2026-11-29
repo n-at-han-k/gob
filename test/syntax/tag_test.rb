@@ -11,15 +11,14 @@ class TagTest < SyntaxTest
         )
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	Name string `json:"name"`
-      }
+type Person struct {
+	Name string `json:"name"`
+}
     GO
   end
 
@@ -33,17 +32,16 @@ class TagTest < SyntaxTest
         )
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	ID int `json:"id"`
-      	Name string `json:"name"`
-      	Age int `json:"age,omitempty"`
-      }
+type Person struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Age  int    `json:"age,omitempty"`
+}
     GO
   end
 
@@ -55,15 +53,14 @@ class TagTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	Name string `json:"name"`
-      }
+type Person struct {
+	Name string `json:"name"`
+}
     GO
   end
 
@@ -76,16 +73,15 @@ class TagTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      type Person struct {
-      	ID int `json:"id"`
-      	Name string `json:"name"`
-      }
+type Person struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
     GO
   end
 end

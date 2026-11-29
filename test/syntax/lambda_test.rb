@@ -17,17 +17,16 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	f := func() {
-      	fmt.Println("hi")
-      }
-      }
+func main() {
+	f := func() {
+		fmt.Println("hi")
+	}
+}
     GO
   end
 
@@ -41,17 +40,16 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	double := func(value int) int {
-      	return value * 2
-      }
-      }
+func main() {
+	double := func(value int) int {
+		return value * 2
+	}
+}
     GO
   end
 
@@ -65,17 +63,16 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	cmp := func(a string, b string) int {
-      	return 0
-      }
-      }
+func main() {
+	cmp := func(a string, b string) int {
+		return 0
+	}
+}
     GO
   end
 
@@ -89,41 +86,39 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	parse := func(text string) (int, error) {
-      	return 0, nil
-      }
-      }
+func main() {
+	parse := func(text string) (int, error) {
+		return 0, nil
+	}
+}
     GO
   end
 
   def test_lambda_no_params_with_result
     go = transpile(<<~GOB)
       module Main
-        def counter # -> Proc[[int]]
+        def counter # -> func() int
           return lambda { || # () -> int
             return 1
           }
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func counter() Proc[[int]] {
-      	return func() int {
-      	return 1
-      }
-      }
+func counter() func() int {
+	return func() int {
+		return 1
+	}
+}
     GO
   end
 
@@ -137,17 +132,16 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	slices.SortFunc(people, func(a person, b person) int {
-      		return 0
-      	})
-      }
+func main() {
+	slices.SortFunc(people, func(a person, b person) int {
+		return 0
+	})
+}
     GO
   end
 
@@ -162,15 +156,14 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	go syncer.Run(ctx)
-      }
+func main() {
+	go syncer.Run(ctx)
+}
     GO
   end
 
@@ -185,18 +178,17 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	go func() {
-      	fmt.Println("one")
-      	fmt.Println("two")
-      }()
-      }
+func main() {
+	go func() {
+		fmt.Println("one")
+		fmt.Println("two")
+	}()
+}
     GO
   end
 
@@ -210,17 +202,16 @@ class LambdaTest < SyntaxTest
         end
       end
     GOB
-    assert_equal(<<~'GO', go)
-      package main
+    assert_equal(<<-'GO', go)
+package main
 
-      import (
-      )
+import ()
 
-      func main() {
-      	go openvfs.ServeAPI(ctx, socketPath, func(event directory.Event) {
-      	fmt.Println(event)
-      })
-      }
+func main() {
+	go openvfs.ServeAPI(ctx, socketPath, func(event directory.Event) {
+		fmt.Println(event)
+	})
+}
     GO
   end
 end
