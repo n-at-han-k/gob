@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.5.10] - 2026-11-29
+## [1.6.0] - 2026-11-29
+
+### Added
+
+- Class inheritance: `class Path < string` emits a Go type definition `type Path string`, and `class CompressedSet < Array[byte]` emits `type CompressedSet []byte`. When the superclass is another class or a qualified type, the superclass is embedded as the first field of the struct, so `class FilesTable < Table` emits `type FilesTable struct { Table; ... }` and `class Node < fs.Inode` emits `type Node struct { fs.Inode; ... }`. Methods declared in the class become methods on the named type, with `def` taking a pointer receiver and `protected def` taking a value receiver
 
 ### Changed
 
@@ -155,8 +159,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - initial release
 
-[Unreleased]: https://github.com/n-at-han-k/gob/compare/v1.5.10...HEAD
-[1.5.10]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.10
+[Unreleased]: https://github.com/n-at-han-k/gob/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/n-at-han-k/gob/releases/tag/v1.6.0
 [1.5.9]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.9
 [1.5.1]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.1
 [1.5.0]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.0
