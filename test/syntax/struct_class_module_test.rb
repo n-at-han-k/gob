@@ -369,4 +369,240 @@ func build(g Greeter) Hello {
 }
     GO
   end
+
+  def test_class_inherits_primitive_type
+    go = transpile(<<~GOB)
+      module Directory
+        class Path < string
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package directory
+
+import ()
+
+type Path string
+    GO
+  end
+
+  def test_class_inherits_primitive_type_with_value_receiver_method
+    go = transpile(<<~GOB)
+      module Directory
+        class Path < string
+          protected def Exists # () -> bool
+            return string(self) != ""
+          end
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package directory
+
+import ()
+
+type Path string
+
+func (self Path) Exists() bool {
+	return string(self) != ""
+}
+    GO
+  end
+
+  def test_class_inherits_primitive_type_with_pointer_receiver_method
+    go = transpile(<<~GOB)
+      module Directory
+        class Path < string
+          def Clear # ()
+            self = Path("")
+          end
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package directory
+
+import ()
+
+type Path string
+
+func (self *Path) Clear() {
+	self = Path("")
+}
+    GO
+  end
+
+  def test_class_inherits_composite_type
+    go = transpile(<<~GOB)
+      module Main
+        class CompressedSet < Array[byte]
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package main
+
+import ()
+
+type CompressedSet []byte
+    GO
+  end
+
+  def test_class_inherits_class_embeds_parent
+    go = transpile(<<~GOB)
+      module Journal
+        class Table
+          attr_accessor :name, string
+        end
+
+        class FilesTable < Table
+          attr_accessor :extra, int
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package journal
+
+import ()
+
+type Table struct {
+	name string
+}
+
+type FilesTable struct {
+	Table
+	extra int
+}
+    GO
+  end
+
+  def test_class_inherits_class_embeds_parent_before_attr_accessor_fields
+    go = transpile(<<~GOB)
+      module Journal
+        class Table
+          attr_accessor :name, string
+        end
+
+        class FilesTable < Table
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package journal
+
+import ()
+
+type Table struct {
+	name string
+}
+
+type FilesTable struct {
+	Table
+}
+    GO
+  end
+
+  def test_class_inherits_class_promotes_parent_into_struct_literal
+    go = transpile(<<~GOB)
+      module Journal
+        class Table
+          attr_accessor :name, string
+        end
+
+        class FilesTable < Table
+          attr_accessor :extra, int
+        end
+
+        def build(t) # (Table) -> FilesTable
+          return FilesTable.new(Table: t, extra: 1)
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package journal
+
+import ()
+
+type Table struct {
+	name string
+}
+
+type FilesTable struct {
+	Table
+	extra int
+}
+
+func build(t Table) FilesTable {
+	return FilesTable{Table: t, extra: 1}
+}
+    GO
+  end
+
+  def test_class_inherits_class_overrides_parent_method
+    go = transpile(<<~GOB)
+      module Journal
+        class Table
+          attr_accessor :name, string
+
+          def Create # () -> error
+            return nil
+          end
+        end
+
+        class FilesTable < Table
+          def Create # () -> error
+            if (err = self.Table.Create())
+              return err
+            end
+
+            return nil
+          end
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package journal
+
+import ()
+
+type Table struct {
+	name string
+}
+
+func (self *Table) Create() error {
+	return nil
+}
+
+type FilesTable struct {
+	Table
+}
+
+func (self *FilesTable) Create() error {
+	if err := self.Table.Create(); err != nil {
+		return err
+	}
+	return nil
+}
+    GO
+  end
+
+  def test_class_inherits_qualified_type
+    go = transpile(<<~GOB)
+      module Vfs
+        class Node < fs.Inode
+          attr_accessor :Root, string
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package vfs
+
+import ()
+
+type Node struct {
+	fs.Inode
+	Root string
+}
+    GO
+  end
 end
