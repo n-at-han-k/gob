@@ -10,15 +10,12 @@ module Gob
   module Transpilation
     class Runner
       module DefinitionNodes
-        # A bracketed group, nesting recursively. A comma inside a group
-        # belongs to the type, so it is never an item separator.
         GROUP = /(?<group>
           \( (?: [^()\[\]{}] | \g<group> )* \)
         | \[ (?: [^()\[\]{}] | \g<group> )* \]
         | \{ (?: [^()\[\]{}] | \g<group> )* \}
         )/x
 
-        # One item of a signature list: anything up to a top-level comma.
         ITEM = /(?<item> (?: [^,()\[\]{}] | #{GROUP} )+ )/x
 
         def parse_signature_comment(text)
@@ -165,9 +162,6 @@ module Gob
           )
         end
 
-        # A field list is read by taking its head apart and matching the tail,
-        # so every shape a field can take is one pattern in one case.
-        #
         # Title: string, # `json:"title"`
         # Title string `json:"title"`
         # ---
@@ -249,8 +243,6 @@ module Gob
           end
         end
 
-        # Embedded struct fields have no name, only the type.
-        # ---
         def EmbeddedFields(nodes)
           Array(nodes).map { |node| EmbeddedField(node) }
         end
@@ -261,9 +253,6 @@ module Gob
           )
         end
 
-        # A label wears its colon and a tag wears its comment hash; the field is
-        # the one place that knows to take them off.
-        # ---
         def Field(label, type, tag: nil)
           SyntaxTree::Go::Field.new(
             names: [ Ident(label.delete_suffix(":")) ],
@@ -272,11 +261,6 @@ module Gob
           )
         end
 
-        # A method takes a pointer receiver, because a method that cannot modify
-        # its receiver is the exception rather than the rule. `protected` is that
-        # exception: it hands the method a copy, so the instance is protected
-        # from modification.
-        #
         # def Mutate(value) # (int)
         # func (self *colour) Mutate(value int)
         # ---
@@ -301,8 +285,6 @@ module Gob
           end
         end
 
-        # self is the name Gob gives every receiver.
-        # ---
         def Receiver(name, pointer:)
           type = Ident(name)
 
@@ -316,8 +298,6 @@ module Gob
           )
         end
 
-        # Reads one definition, whatever shape its signature takes.
-        # ---
         def Method(definition, receiver:)
           definition => SyntaxTree::DefNode[
             name: { value: method },
@@ -330,9 +310,6 @@ module Gob
           end
         end
 
-        # The names a signature brings into scope: the parameters it binds and
-        # the results it names.
-        # ---
         def Scope(params)
           case params
           in { contents: SyntaxTree::Params[requireds: args], comments: [SyntaxTree::Comment[value: types], *] }
@@ -664,8 +641,6 @@ module Gob
           # when (msg = ch.<<)
           # case msg := <-ch:
           # ---
-          # A comm clause may be parenthesised, as an if condition may be. The
-          # parentheses are Gob syntax and must not reach the Go output.
           in SyntaxTree::Paren[ contents: contents ]
             Comm(
               case contents
@@ -2298,9 +2273,7 @@ module Gob
 
           after do |ctx|
             if ctx.equal?(root_context)
-              # a declaration may arrive with its methods alongside it
               ctx.tree.replace(ctx.tree.flatten)
-
 
               ctx.tree.unshift(SyntaxTree::Go::GenDecl.new(
                 tok: :import,
@@ -2324,8 +2297,6 @@ module Gob
                 ctx.tree.replace(runs.flat_map { |run|
                   next [run] unless run.is_a?(Array)
 
-                  # comments the run trails off in were written against
-                  # whatever follows the run, so they stay outside the block
                   trailing = []
                   trailing.unshift(run.pop) while run.last in SyntaxTree::Go::Comment
 
@@ -2333,8 +2304,6 @@ module Gob
 
                   grouped = SyntaxTree::Go::GenDecl.new(tok: tok, specs: run.flat_map { |node|
                     case node
-                    # consecutive `#` lines are one block comment, so they wait
-                    # in state until the spec they were written against arrives
                     in SyntaxTree::Go::Comment
                       ctx.state.fetch(:comments) << node
                       []
