@@ -11,7 +11,16 @@ class TagTest < SyntaxTest
         )
       end
     GOB
-    assert_includes(go, '`json:"name"`')
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	Name string `json:"name"`
+      }
+    GO
   end
 
   def test_struct_multiple_inline_tags
@@ -24,9 +33,18 @@ class TagTest < SyntaxTest
         )
       end
     GOB
-    assert_includes(go, '`json:"id"`')
-    assert_includes(go, '`json:"name"`')
-    assert_includes(go, '`json:"age,omitempty"`')
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	ID int `json:"id"`
+      	Name string `json:"name"`
+      	Age int `json:"age,omitempty"`
+      }
+    GO
   end
 
   def test_class_inline_tag
@@ -37,7 +55,16 @@ class TagTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, '`json:"name"`')
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	Name string `json:"name"`
+      }
+    GO
   end
 
   def test_class_multiple_inline_tags
@@ -49,7 +76,16 @@ class TagTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, '`json:"id"`')
-    assert_includes(go, '`json:"name"`')
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	ID int `json:"id"`
+      	Name string `json:"name"`
+      }
+    GO
   end
 end

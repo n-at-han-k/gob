@@ -10,7 +10,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Array[Array[int]]
       end
     GOB
-    assert_includes(go, "var x [][]int")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x [][]int
+    GO
   end
 
   def test_nested_hash_value
@@ -19,7 +26,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Array[int]]
       end
     GOB
-    assert_includes(go, "var x map[string][]int")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x map[string][]int
+    GO
   end
 
   def test_nested_hash_hash
@@ -28,7 +42,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Hash[string, int]]
       end
     GOB
-    assert_includes(go, "var x map[string]map[string]int")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x map[string]map[string]int
+    GO
   end
 
   def test_array_of_hash
@@ -37,7 +58,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Array[Hash[string, int]]
       end
     GOB
-    assert_includes(go, "var x []map[string]int")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x []map[string]int
+    GO
   end
 
   def test_hash_with_proc_value
@@ -46,7 +74,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Proc[int, [bool]]]
       end
     GOB
-    assert_includes(go, "var x map[string]func(int) bool")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x map[string]func(int) bool
+    GO
   end
 
   def test_deeply_nested_hash_array
@@ -55,7 +90,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Hash[string, Array[Hash[string, int]]]
       end
     GOB
-    assert_includes(go, "var x map[string][]map[string]int")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x map[string][]map[string]int
+    GO
   end
 
   def test_fixed_array_of_arrays
@@ -64,7 +106,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Array[Array[int, 4], 8]
       end
     GOB
-    assert_includes(go, "var x [8][4]int")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x [8][4]int
+    GO
   end
 
   def test_empty_struct_type
@@ -73,7 +122,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Struct[]
       end
     GOB
-    assert_includes(go, "var x struct {}")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x struct {}
+    GO
   end
 
   def test_empty_class_type_alias
@@ -82,7 +138,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Class[]
       end
     GOB
-    assert_includes(go, "var x struct {}")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x struct {}
+    GO
   end
 
   def test_bare_struct_type
@@ -91,7 +154,14 @@ class ComplexTypeTest < SyntaxTest
         var :x, Struct
       end
     GOB
-    assert_includes(go, "var x struct {}")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      var x struct {}
+    GO
   end
 
   def test_class_new_array_of_struct
@@ -100,6 +170,13 @@ class ComplexTypeTest < SyntaxTest
         var armFits = Class.new(Array[struct, 1])
       end
     GOB
-    assert_includes(go, "type armFits [1]struct {}")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type armFits [1]struct {}
+    GO
   end
 end

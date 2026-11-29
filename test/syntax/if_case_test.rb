@@ -15,7 +15,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "if err != nil {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(err error) bool {
+      	if err != nil {
+      		return true
+      	}
+      	return false
+      }
+    GO
   end
 
   def test_unless_err_magic
@@ -29,7 +41,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "if err == nil {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(err error) bool {
+      	if err == nil {
+      		return true
+      	}
+      	return false
+      }
+    GO
   end
 
   def test_if_assign_guard
@@ -43,7 +67,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "if v := m[\"k\"]; v {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(m Hash[string, int]) int {
+      	if v := m["k"]; v {
+      		return v
+      	}
+      	return 0
+      }
+    GO
   end
 
   def test_if_assign_and_guard
@@ -57,7 +93,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "if v := m[\"k\"]; v > 0 {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(m Hash[string, int]) int {
+      	if v := m["k"]; v > 0 {
+      		return v
+      	}
+      	return 0
+      }
+    GO
   end
 
   def test_if_massign_guard
@@ -71,7 +119,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "if v, ok := m[\"k\"]; ok {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(m Hash[string, int]) int {
+      	if v, ok := m["k"]; ok {
+      		return v
+      	}
+      	return 0
+      }
+    GO
   end
 
   def test_if_elsif_else
@@ -88,9 +148,22 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "if x > 0 {")
-    assert_includes(go, "} else if x < 0 {")
-    assert_includes(go, "} else {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(x int) string {
+      	if x > 0 {
+      		return "pos"
+      	} else if x < 0 {
+      		return "neg"
+      	} else {
+      		return "zero"
+      	}
+      }
+    GO
   end
 
   def test_case_value_switch
@@ -108,10 +181,23 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "switch x {")
-    assert_includes(go, "case 1:")
-    assert_includes(go, "case 2:")
-    assert_includes(go, "default:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(x int) string {
+      	switch x {
+      				case 1:
+      			return "one"
+      				case 2:
+      			return "two"
+      				default:
+      			return "other"
+      	}
+      }
+    GO
   end
 
   def test_case_type_switch
@@ -129,10 +215,23 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "switch v := x.(type) {")
-    assert_includes(go, "case string:")
-    assert_includes(go, "case int:")
-    assert_includes(go, "default:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(x any) string {
+      	switch v := x.(type) {
+      				case string:
+      			return v
+      				case int:
+      			return "int"
+      				default:
+      			return "other"
+      	}
+      }
+    GO
   end
 
   def test_case_select_no_subject
@@ -150,8 +249,19 @@ class IfCaseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "select {")
-    assert_includes(go, "case msg := <-ch:")
-    assert_includes(go, "default:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case msg := <-ch:
+      			fmt.Println(msg)
+      				default:
+      			fmt.Println("none")
+      	}
+      }
+    GO
   end
 end

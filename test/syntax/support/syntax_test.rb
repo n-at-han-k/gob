@@ -18,29 +18,47 @@ class SyntaxTest < Minitest::Test
     Gob.transpile_to_go(src, path: "test.gob", check: false)
   end
 
+  # The syntax tests assert the whole emitted file, so a failure is a
+  # transpilation mismatch and gets the diffing reporter rather than
+  # minitest's default inspect output.
+  # ---
+  def assert_equal(expected, actual, msg = nil)
+    super
+  rescue Minitest::Assertion => e
+    raise e unless @last_source && actual.is_a?(String) && expected.is_a?(String)
+
+    raise mismatch(emitted: actual, expected: expected)
+  end
+
   def assert_includes(collection, obj, msg = nil)
     super
   rescue Minitest::Assertion => e
     raise e unless @last_source && collection.is_a?(String) && obj.is_a?(String)
 
+    raise mismatch(emitted: collection, expected: obj)
+  end
+
+  private
+
+  def mismatch(emitted:, expected:)
     emitted_ast = begin
-      SyntaxTree::Go.parse(collection)
+      SyntaxTree::Go.parse(emitted)
     rescue
       nil
     end
 
     expected_ast = begin
-      SyntaxTree::Go.parse(obj)
+      SyntaxTree::Go.parse(expected)
     rescue
-      obj
+      expected
     end
 
-    raise Gob::SyntaxMismatch.new(
+    Gob::SyntaxMismatch.new(
       source: @last_source,
       ruby_ast: @last_ruby_ast,
-      expected: obj,
+      expected: expected,
       expected_ast: expected_ast,
-      emitted: collection,
+      emitted: emitted,
       emitted_ast: emitted_ast
     )
   end

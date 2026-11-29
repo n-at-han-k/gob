@@ -232,6 +232,18 @@ module Gob
           ] if !type.is_a?(SyntaxTree::SymbolLiteral)
             [ EmbeddedField(type), *Fields(rest) ]
 
+          # include Greeter
+          # Greeter
+          # ---
+          in [
+            SyntaxTree::Command[
+              message: SyntaxTree::Ident[value: "include"],
+              arguments: SyntaxTree::Args[ parts: [ type ] ]
+            ],
+            *rest
+          ]
+            [ EmbeddedField(type), *Fields(rest) ]
+
           # Whatever else shares the body with the fields belongs to another
           # rule, so the tail carries on alone.
           # ---

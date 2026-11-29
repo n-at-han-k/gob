@@ -9,8 +9,17 @@ class StructClassModuleTest < SyntaxTest
         var Person = Struct.new(Name: string, Age: int)
       end
     GOB
-    assert_includes(go, "type Person struct {")
-    assert_includes(go, "Name string")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	Name string
+      	Age int
+      }
+    GO
   end
 
   def test_class_field_tags
@@ -21,7 +30,16 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, '`json:"name"`')
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	Name string `json:"name"`
+      }
+    GO
   end
 
   def test_struct_new_field_tags
@@ -32,7 +50,16 @@ class StructClassModuleTest < SyntaxTest
         )
       end
     GOB
-    assert_includes(go, '`json:"name"`')
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Person struct {
+      	Name string `json:"name"`
+      }
+    GO
   end
 
   def test_module_as_interface
@@ -44,8 +71,16 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "type Greeter interface {")
-    assert_includes(go, "Greet(string) string")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+    GO
   end
 
   def test_module_as_interface_multiple_methods
@@ -60,9 +95,17 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "type Vfs interface {")
-    assert_includes(go, "Exists(filePath string) bool")
-    assert_includes(go, "Stat(filePath string) (FileStat, error)")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Vfs interface {
+      	Exists(filePath string) bool
+      	Stat(filePath string) (FileStat, error)
+      }
+    GO
   end
 
   def test_class_include_module
@@ -82,9 +125,24 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "type Greeter interface {")
-    assert_includes(go, "func (self *Hello) Greet(name string) string {")
-    refute_includes(go, "var _ Greeter = (*Hello)(nil)")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+
+      type Hello struct {
+      	Greeter
+      }
+
+      func (self *Hello) Greet(name string) string {
+      	return name
+      }
+    GO
   end
 
   def test_class_include_multiple_modules
@@ -114,10 +172,33 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "type Greeter interface {")
-    assert_includes(go, "type Named interface {")
-    assert_includes(go, "func (self *Hello) Greet(name string) string {")
-    assert_includes(go, "func (self *Hello) Name() string {")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+
+      type Named interface {
+      	Name() string
+      }
+
+      type Hello struct {
+      	Greeter
+      	Named
+      }
+
+      func (self *Hello) Greet(name string) string {
+      	return name
+      }
+
+      func (self *Hello) Name() string {
+      	return "hello"
+      }
+    GO
   end
 
   def test_class_embeds_type_with_attr_accessor
@@ -129,9 +210,17 @@ class StructClassModuleTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "type Node struct {")
-    assert_includes(go, "fs.Inode")
-    assert_includes(go, "Root string")
+    assert_equal(<<~'GO', go)
+      package vfs
+
+      import (
+      )
+
+      type Node struct {
+      	fs.Inode
+      	Root string
+      }
+    GO
   end
 
   def test_struct_new_embeds_positional_type
@@ -140,8 +229,157 @@ class StructClassModuleTest < SyntaxTest
         var container = Struct.new(base, str: string)
       end
     GOB
-    assert_includes(go, "type container struct {")
-    assert_includes(go, "base")
-    assert_includes(go, "str string")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type container struct {
+      	base
+      	str string
+      }
+    GO
+  end
+
+  def test_class_include_embeds_interface
+    go = transpile(<<~GOB)
+      module Main
+        module Greeter
+          def Greet # (string) -> string
+          end
+        end
+
+        class Hello
+          include Greeter
+        end
+      end
+    GOB
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+
+      type Hello struct {
+      	Greeter
+      }
+    GO
+  end
+
+  def test_class_include_embeds_interface_before_attr_accessor_fields
+    go = transpile(<<~GOB)
+      module Main
+        module Greeter
+          def Greet # (string) -> string
+          end
+        end
+
+        class Hello
+          include Greeter
+
+          attr_accessor :Name, string
+        end
+      end
+    GOB
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+
+      type Hello struct {
+      	Greeter
+      	Name string
+      }
+    GO
+  end
+
+  def test_class_include_embeds_each_of_multiple_interfaces
+    go = transpile(<<~GOB)
+      module Main
+        module Greeter
+          def Greet # (string) -> string
+          end
+        end
+
+        module Named
+          def Name # () -> string
+          end
+        end
+
+        class Hello
+          include Greeter
+          include Named
+        end
+      end
+    GOB
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+
+      type Named interface {
+      	Name() string
+      }
+
+      type Hello struct {
+      	Greeter
+      	Named
+      }
+    GO
+  end
+
+  def test_class_include_promotes_interface_into_struct_literal_field
+    go = transpile(<<~GOB)
+      module Main
+        module Greeter
+          def Greet # (string) -> string
+          end
+        end
+
+        class Hello
+          include Greeter
+
+          attr_accessor :Name, string
+        end
+
+        def build(g) # (Greeter) -> Hello
+          return Hello.new(Greeter: g, Name: "hi")
+        end
+      end
+    GOB
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      type Greeter interface {
+      	Greet(string) string
+      }
+
+      type Hello struct {
+      	Greeter
+      	Name string
+      }
+
+      func build(g Greeter) Hello {
+      	return Hello{Greeter: g, Name: "hi"}
+      }
+    GO
   end
 end

@@ -12,7 +12,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "v := <-ch")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	v := <-ch
+      }
+    GO
   end
 
   def test_channel_receive_with_ok
@@ -23,7 +32,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "v, ok := <-ch")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	v, ok := <-ch
+      }
+    GO
   end
 
   def test_channel_send_paren
@@ -34,7 +52,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "ch <- 1")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	ch <- 1
+      }
+    GO
   end
 
   def test_channel_send_command
@@ -45,7 +72,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "ch <- 1")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	ch <- 1
+      }
+    GO
   end
 
   def test_channel_send_binary_still_works
@@ -56,7 +92,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "ch <- 1")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	ch <- 1
+      }
+    GO
   end
 
   def test_select_receive_new_syntax
@@ -74,7 +119,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case msg := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case msg := <-ch:
+      			fmt.Println(msg)
+      				default:
+      			fmt.Println("none")
+      	}
+      }
+    GO
   end
 
   def test_select_send_new_syntax
@@ -92,7 +150,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case ch <- msg:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string], msg string) {
+      	select {
+      				case ch <- msg:
+      			fmt.Println("sent")
+      				default:
+      			fmt.Println("no")
+      	}
+      }
+    GO
   end
 
   def test_select_send_binary_in_when
@@ -110,9 +181,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "select {")
-    assert_includes(go, "case events <- event:")
-    assert_includes(go, "case <-ctx.Done():")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(events Chan[string], event string) {
+      	select {
+      				case events <- event:
+      			fmt.Println("sent")
+      				case <-ctx.Done():
+      			fmt.Println("done")
+      	}
+      }
+    GO
   end
 
   def test_select_receive_bare_in_when
@@ -128,7 +210,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case <-ch:
+      			fmt.Println("got")
+      	}
+      }
+    GO
   end
 
   def test_select_send_binary_in_when_arrow
@@ -146,9 +239,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "select {")
-    assert_includes(go, "case events <- event:")
-    assert_includes(go, "case <-ctx.Done():")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(events Chan[string], event string) {
+      	select {
+      				case events <- event:
+      			fmt.Println("sent")
+      				case <-ctx.Done():
+      			fmt.Println("done")
+      	}
+      }
+    GO
   end
 
   def test_select_receive_bare_in_when_arrow
@@ -164,7 +268,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case <-ch:
+      			fmt.Println("got")
+      	}
+      }
+    GO
   end
 
   def test_bitwise_not
@@ -175,7 +290,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "^x")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(x int) int {
+      	return ^x
+      }
+    GO
   end
 
   def test_bit_clear
@@ -186,7 +310,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "a &^ b")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(a int, b int) int {
+      	return a &^ b
+      }
+    GO
   end
 
   def test_arrow_receive
@@ -197,7 +330,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "v := <-ch")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	v := <-ch
+      }
+    GO
   end
 
   def test_arrow_send
@@ -208,7 +350,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "ch <- 1")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	ch <- 1
+      }
+    GO
   end
 
   # A comma-ok receive is legal in a select case, exactly as it is in a plain
@@ -226,7 +377,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v, ok := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v, ok := <-ch:
+      			fmt.Println(v, ok)
+      	}
+      }
+    GO
   end
 
   def test_select_receive_with_ok_in_when_arrow
@@ -242,7 +404,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v, ok := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v, ok := <-ch:
+      			fmt.Println(v, ok)
+      	}
+      }
+    GO
   end
 
   # A comma-ok case must not truncate the select: the cases written before and
@@ -264,9 +437,22 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case x := <-a:")
-    assert_includes(go, "case y, ok := <-b:")
-    assert_includes(go, "case z := <-c:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(a Chan[int], b Chan[int], c Chan[int]) {
+      	select {
+      				case x := <-a:
+      			fmt.Println("a", x)
+      				case y, ok := <-b:
+      			fmt.Println("b", y, ok)
+      				case z := <-c:
+      			fmt.Println("c", z)
+      	}
+      }
+    GO
   end
 
   def test_select_keeps_cases_around_comma_ok_arrow
@@ -286,9 +472,22 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case x := <-a:")
-    assert_includes(go, "case y, ok := <-b:")
-    assert_includes(go, "case z := <-c:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(a Chan[int], b Chan[int], c Chan[int]) {
+      	select {
+      				case x := <-a:
+      			fmt.Println("a", x)
+      				case y, ok := <-b:
+      			fmt.Println("b", y, ok)
+      				case z := <-c:
+      			fmt.Println("c", z)
+      	}
+      }
+    GO
   end
 
   # The worker loop shape: a queue drained with comma-ok alongside a context
@@ -308,8 +507,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case event, ok := <-queue:")
-    assert_includes(go, "case <-ctx.Done():")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(queue Chan[string], ctx context.Context) {
+      	select {
+      				case event, ok := <-queue:
+      			fmt.Println(event, ok)
+      				case <-ctx.Done():
+      			fmt.Println("done")
+      	}
+      }
+    GO
   end
 
   def test_select_comma_ok_with_ctx_done_arrow
@@ -327,8 +538,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case event, ok := <-queue:")
-    assert_includes(go, "case <-ctx.Done():")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(queue Chan[string], ctx context.Context) {
+      	select {
+      				case event, ok := <-queue:
+      			fmt.Println(event, ok)
+      				case <-ctx.Done():
+      			fmt.Println("done")
+      	}
+      }
+    GO
   end
 
   def test_channel_receive_with_ok_arrow
@@ -339,7 +562,16 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "v, ok := <-ch")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import (
+      )
+
+      func f(ch Chan[int]) {
+      	v, ok := <-ch
+      }
+    GO
   end
 
   def test_select_receive_with_ok_and_default
@@ -357,8 +589,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v, ok := <-ch:")
-    assert_includes(go, "default:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v, ok := <-ch:
+      			fmt.Println(v, ok)
+      				default:
+      			fmt.Println("none")
+      	}
+      }
+    GO
   end
 
   # Bracketed comm clauses. A select case accepts the same parenthesised
@@ -377,7 +621,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v := <-ch:
+      			fmt.Println(v)
+      	}
+      }
+    GO
   end
 
   def test_select_receive_with_ok_bracketed
@@ -393,7 +648,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v, ok := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v, ok := <-ch:
+      			fmt.Println(v, ok)
+      	}
+      }
+    GO
   end
 
   def test_select_receive_bracketed_arrow
@@ -409,7 +675,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v := <-ch:
+      			fmt.Println(v)
+      	}
+      }
+    GO
   end
 
   def test_select_receive_with_ok_bracketed_arrow
@@ -425,7 +702,18 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v, ok := <-ch:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v, ok := <-ch:
+      			fmt.Println(v, ok)
+      	}
+      }
+    GO
   end
 
   def test_select_bracketed_keeps_cases_around_comma_ok
@@ -445,9 +733,22 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case x := <-a:")
-    assert_includes(go, "case y, ok := <-b:")
-    assert_includes(go, "case z := <-c:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(a Chan[int], b Chan[int], c Chan[int]) {
+      	select {
+      				case x := <-a:
+      			fmt.Println("a", x)
+      				case y, ok := <-b:
+      			fmt.Println("b", y, ok)
+      				case z := <-c:
+      			fmt.Println("c", z)
+      	}
+      }
+    GO
   end
 
   def test_select_bracketed_comma_ok_with_ctx_done
@@ -465,8 +766,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case event, ok := <-queue:")
-    assert_includes(go, "case <-ctx.Done():")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(queue Chan[string], ctx context.Context) {
+      	select {
+      				case event, ok := <-queue:
+      			fmt.Println(event, ok)
+      				case <-ctx.Done():
+      			fmt.Println("done")
+      	}
+      }
+    GO
   end
 
   def test_select_bracketed_comma_ok_with_ctx_done_arrow
@@ -484,8 +797,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case event, ok := <-queue:")
-    assert_includes(go, "case <-ctx.Done():")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(queue Chan[string], ctx context.Context) {
+      	select {
+      				case event, ok := <-queue:
+      			fmt.Println(event, ok)
+      				case <-ctx.Done():
+      			fmt.Println("done")
+      	}
+      }
+    GO
   end
 
   def test_select_bracketed_receive_with_ok_and_default
@@ -503,8 +828,20 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case v, ok := <-ch:")
-    assert_includes(go, "default:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string]) {
+      	select {
+      				case v, ok := <-ch:
+      			fmt.Println(v, ok)
+      				default:
+      			fmt.Println("none")
+      	}
+      }
+    GO
   end
 
   # The bracketed send must keep working alongside the bracketed receives.
@@ -521,6 +858,17 @@ class ChannelAndBitwiseTest < SyntaxTest
         end
       end
     GOB
-    assert_includes(go, "case ch <- msg:")
+    assert_equal(<<~'GO', go)
+      package main
+
+      import "fmt"
+
+      func f(ch Chan[string], msg string) {
+      	select {
+      				case ch <- msg:
+      			fmt.Println("sent")
+      	}
+      }
+    GO
   end
 end
