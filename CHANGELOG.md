@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.9] - 2026-11-29
+
+### Fixed
+
+- `include InterfaceName` as the sole statement in a `class` body was silently dropped from the emitted struct's embedded field list. A class whose body contains only `include` declarations — with no `attr_accessor` fields and no methods alongside them — now correctly emits each included interface as an embedded field, so `class Hello; include Greeter; end` becomes `type Hello struct { Greeter }`
+
 ## [1.5.1] - 2026-11-27
 
 ### Fixed
@@ -143,7 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - initial release
 
-[Unreleased]: https://github.com/n-at-han-k/gob/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/n-at-han-k/gob/compare/v1.5.9...HEAD
+[1.5.9]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.9
 [1.5.1]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.1
 [1.5.0]: https://github.com/n-at-han-k/gob/releases/tag/v1.5.0
 [1.4.0]: https://github.com/n-at-han-k/gob/releases/tag/v1.4.0
