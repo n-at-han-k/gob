@@ -1405,6 +1405,15 @@ module Gob
           ]
             SyntaxTree::Go::StructType.new(fields: SyntaxTree::Go::FieldList.new(list: []))
 
+          # Struct[Name: string, Age: int] / Class[Name: string, Age: int]
+          # struct { Name string; Age int }
+          # ---
+          in SyntaxTree::ARef[
+            collection: SyntaxTree::VarRef[ value: SyntaxTree::Const[ value: "Struct" | "Class" ] ],
+            index: SyntaxTree::Args[ parts: [ SyntaxTree::BareAssocHash[ assocs: assocs ] ] ]
+          ]
+            SyntaxTree::Go::StructType.new(fields: SyntaxTree::Go::FieldList.new(list: Fields(assocs)))
+
           # Chan[int]
           # chan int
           # ---

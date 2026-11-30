@@ -432,7 +432,7 @@ func main() {
 
       module Main
         def main # ()
-          t2 = template.Must(template.New("t2").Parse("Name: {{.Name}}\n"))
+          t2 = template.Must(template.New("t2").Parse("Name: {{.Name}}\\n"))
           t2.Execute(os.Stdout, Struct[Name: string].new("Jane Doe"))
         end
       end
@@ -447,7 +447,9 @@ import (
 
 func main() {
 	t2 := template.Must(template.New("t2").Parse("Name: {{.Name}}\n"))
-	t2.Execute(os.Stdout, struct{ Name string }{"Jane Doe"})
+	t2.Execute(os.Stdout, struct {
+		Name string
+	}{"Jane Doe"})
 }
     GO
   end
