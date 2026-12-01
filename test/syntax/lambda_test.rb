@@ -30,6 +30,61 @@ func main() {
     GO
   end
 
+  # A signature comment carries the result type on its own. An empty
+  # parameter list is not what makes the lambda a function of no arguments,
+  # so `lambda { # () -> error` is the same signature as
+  # `lambda { || # () -> error` and both emit `func() error`.
+  # ---
+  def test_lambda_no_params_result_without_pipes
+    go = transpile(<<~GOB)
+      module Main
+        def main
+          save = lambda { # () -> error
+            return nil
+          }
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package main
+
+import ()
+
+func main() {
+	save := func() error {
+		return nil
+	}
+}
+    GO
+  end
+
+  # Dropping the result in argument position is the silent case: the lambda
+  # becomes a `func()`, and the mismatch surfaces at the callee as
+  # "cannot use func() {…} as func() error value".
+  # ---
+  def test_lambda_no_params_result_without_pipes_as_argument
+    go = transpile(<<~GOB)
+      module Main
+        def main
+          journal.Do(lambda { # () -> error
+            return nil
+          })
+        end
+      end
+    GOB
+    assert_equal(<<-'GO', go)
+package main
+
+import ()
+
+func main() {
+	journal.Do(func() error {
+		return nil
+	})
+}
+    GO
+  end
+
   def test_lambda_params_from_signature
     go = transpile(<<~GOB)
       module Main
