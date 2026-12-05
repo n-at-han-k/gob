@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "syntax_tree"
 
 class SymbolScanner
@@ -13,16 +11,16 @@ class SymbolScanner
   end
 
   def symbols
-    @nodes.map do |node|
-      symbols_for(node)
-    end
+    symbols_for(@nodes)
   end
 
   private
 
     def symbols_for(node)
-      symbol = lambda do |n|
-        case n
+      return [] unless node.is_a?(SyntaxTree::Node)
+
+      symbol =
+        case node
         in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
           name
         in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
@@ -36,12 +34,7 @@ class SymbolScanner
         else
           nil
         end
-      end
 
-      if node.child_nodes
-        [symbol.call(node), symbols_for(node.child_nodes)]
-      else
-        [symbol.call(node)]
-      end
+      [symbol] + node.child_nodes.flat_map { |child| symbols_for(child) }
     end
 end

@@ -56,6 +56,8 @@
             buildPhase = ''
               runHook preBuild
               export HOME=$TMPDIR
+              export LANG=C.UTF-8
+              export LC_ALL=C.UTF-8
               ${seed}
               rake build:mruby:${task}
               runHook postBuild
@@ -103,6 +105,8 @@
               export BUNDLE_FROZEN=false
               export RUBYLIB="$PWD/lib''${RUBYLIB:+:$RUBYLIB}"
               export PATH="$PWD/exe''${PATH:+:$PATH}"
+              export GEM_HOME="$(ruby -e 'print Gem.default_dir')"
+              export GEM_PATH="$GEM_HOME"
             '';
           };
 
