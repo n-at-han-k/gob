@@ -1,5 +1,6 @@
 require "rake"
 require "fileutils"
+require "rake/testtask"
 
 load File.expand_path("mruby/build.rake", __dir__)
 
@@ -7,29 +8,54 @@ desc "Default: hello"
 task default: [:hello]
 
 namespace :test do
+  desc "Run unit tests"
+  Rake::TestTask.new(:unit) do |t|
+    t.libs = ["lib", "test"]
+    t.test_files = FileList[
+      "test/cli_completion_test.rb",
+      "test/cli_init_test.rb",
+      "test/cli_paths_test.rb",
+      "test/go_formatter_test.rb",
+      "test/syntax_tree/*_test.rb"
+    ]
+    t.warning = false
+  end
+
   desc "Run transpilation case tests"
   task :transpilation do
     sh "bin/test"
   end
 
   desc "Run syntax unit tests"
-  task :syntax do
-    sh "bundle exec ruby -Ilib test/syntax/run.rb"
+  Rake::TestTask.new(:syntax) do |t|
+    t.libs = ["lib", "test"]
+    t.test_files = FileList["test/syntax/*_test.rb"]
+    t.warning = false
   end
 
   desc "Run the cops over test/cases, which is already in house style"
-  task :format do
-    sh "bundle exec ruby -Ilib -Itest test/format_check_test.rb"
+  Rake::TestTask.new(:format) do |t|
+    t.libs = ["lib", "test"]
+    t.test_files = FileList["test/format_check_test.rb"]
+    t.warning = false
   end
 
   desc "Run the cop unit tests"
-  task :rules do
-    sh "bundle exec ruby -Ilib -Itest test/validation_rules_test.rb"
+  Rake::TestTask.new(:rules) do |t|
+    t.libs = ["lib", "test"]
+    t.test_files = FileList["test/validation_rules_test.rb"]
+    t.warning = false
+  end
+
+  desc "Run the build/gob binary across all test/cases"
+  task :binary, [:binary] do |_task, args|
+    ENV["GOB_BINARY"] = args[:binary] if args[:binary]
+    ruby "-Ilib", "-Itest", "test/binary_transpile_test.rb"
   end
 end
 
-desc "test"
-task :test => ["test:transpilation", "test:syntax", "test:rules", "test:format"]
+desc "Run tests"
+task :test => ["test:transpilation", "test:syntax", "test:rules", "test:format", "test:unit"]
 
 BUILD_DIR = "build"
 

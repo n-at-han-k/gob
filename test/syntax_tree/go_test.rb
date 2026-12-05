@@ -1,11 +1,9 @@
 # frozen_string_literal: true
 
-$LOAD_PATH.unshift(File.expand_path("../../lib", __dir__))
-
+require_relative "../test_helper"
 require "gob"
 require "syntax_tree/go"
 require "json"
-require "minitest/autorun"
 
 class SyntaxTreeGoTest < Minitest::Test
   def test_equality_ignores_whitespace_and_positions

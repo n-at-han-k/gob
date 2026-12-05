@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
+require_relative "test_helper"
 require "fileutils"
-require "minitest/autorun"
 require "open3"
 require "rbconfig"
 require "tmpdir"
-require_relative "../lib/gob/cli"
+require "gob/cli"
 
 class CLICompletionTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
