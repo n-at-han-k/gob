@@ -7,13 +7,16 @@
   };
 
   outputs = inputs@{ flake-parts, ... }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [
+    let
+      supportedSystems = [
         "x86_64-linux"
         "aarch64-linux"
         "x86_64-darwin"
         "aarch64-darwin"
       ];
+    in
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = supportedSystems;
 
       imports = [
         inputs.flake-parts.flakeModules.partitions
@@ -99,7 +102,7 @@
               description = "ruby -> go transpiler";
               homepage = "https://github.com/n-at-han-k/gob";
               mainProgram = "gob";
-              platforms = systems;
+              platforms = supportedSystems;
             };
           };
         in
