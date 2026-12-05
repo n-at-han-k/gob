@@ -31,6 +31,8 @@
             x86_64-darwin = { platform = "x86_64-darwin"; sha256 = "15m4rlngxc2ff6pb4b1a11fbvkxl16vn4jgndh4kacng4c2kjw5a"; };
           }.${system};
 
+          gobPack = (import ./gob-lang.nix).${system};
+
           gemset = import ./gemset.nix;
 
           gems = pkgs.bundlerEnv {
@@ -44,6 +46,12 @@
                 ffi = gemset.ffi // {
                   inherit (ffiPack) platform;
                   source = gemset.ffi.source // { inherit (ffiPack) sha256; };
+                };
+              }
+              // pkgs.lib.optionalAttrs (gemset ? gob-lang) {
+                gob-lang = gemset.gob-lang // {
+                  inherit (gobPack) platform;
+                  source = gemset.gob-lang.source // { inherit (gobPack) sha256; };
                 };
               };
           };
