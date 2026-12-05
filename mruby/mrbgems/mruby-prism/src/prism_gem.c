@@ -1,22 +1,3 @@
-/*
- * mruby-prism: the Prism AST, as Ruby objects, inside mruby.
- *
- * Prism is already linked into libmruby.a -- it is mruby's compiler from 4.1
- * -- so this gem adds no parser. It only hands the tree that pm_parse()
- * builds to Ruby.
- *
- * Two things shape the implementation:
- *
- *   - Prism's allocations here go through mrb_malloc(global_mrb, ...), set up
- *     by mruby-compiler/include/prism_xallocator.h. global_mrb has to hold a
- *     live mrb_state before any pm_* call.
- *
- *   - A node is a pointer into an arena, not an object with its own lifetime.
- *     The arena is freed in one piece by pm_arena_free(), so every Ruby Node
- *     keeps its Result alive through an instance variable, and the Result owns
- *     the arena, the parser and a copy of the source.
- */
-
 #include <mruby.h>
 #include <mruby/class.h>
 #include <mruby/data.h>
