@@ -75,6 +75,9 @@ func transpileInputs(paths []string) ([]transpileInput, bool, error) {
 	}
 	isTree := false
 	for _, p := range paths {
+		if p == "-" {
+			continue
+		}
 		info, err := os.Stat(p)
 		if err == nil && info.IsDir() {
 			isTree = true
@@ -85,6 +88,14 @@ func transpileInputs(paths []string) ([]transpileInput, bool, error) {
 	seen := map[string]bool{}
 	var out []transpileInput
 	for _, p := range paths {
+		if p == "-" {
+			if seen[p] {
+				continue
+			}
+			seen[p] = true
+			out = append(out, transpileInput{file: p, relative: "stdin.gob"})
+			continue
+		}
 		info, err := os.Stat(p)
 		if err != nil {
 			return nil, false, err

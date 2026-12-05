@@ -47,6 +47,9 @@ func filesFrom(paths ...string) ([]string, error) {
 }
 
 func expandPath(path string) ([]string, error) {
+	if path == "-" {
+		return []string{"-"}, nil
+	}
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
