@@ -24,7 +24,7 @@ require "optparse"
 require "set"
 require "prism"
 
-ROOT = File.expand_path("..", __dir__)
+ROOT = File.expand_path("../..", __dir__)
 
 options = {
   manifest: nil,
@@ -45,7 +45,7 @@ parser.parse!(ARGV)
 # Mirrors nix/assemble.rb (the bundle) plus the mruby-prism gem mrblib.
 # Kept explicit so the scan covers exactly what ends up in the VM.
 
-SHIMS = File.join(ROOT, "nix", "shims")
+SHIMS = File.join(ROOT, "nix", "gob", "shims")
 LIB = File.join(ROOT, "lib")
 
 bundle_files = [

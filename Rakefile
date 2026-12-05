@@ -28,3 +28,27 @@ end
 
 desc "test"
 task :test => ["test:transpilation", "test:syntax", "test:rules", "test:format"]
+
+namespace :build do
+  namespace :mruby do
+    desc "Build native mruby"
+    task :native do
+      sh "nix build .#mruby-native"
+    end
+
+    desc "Build mruby wasm"
+    task :wasm do
+      sh "nix build .#mruby-wasm"
+    end
+
+    desc "Build dewasm'd mruby Go source"
+    task :dewasm do
+      sh "nix build .#mruby-dewasm"
+    end
+  end
+
+  desc "Build gob binary"
+  task :gob do
+    sh "nix build .#gob-binary"
+  end
+end
