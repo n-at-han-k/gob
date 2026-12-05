@@ -1,0 +1,26 @@
+require "fmt"
+require "strconv"
+
+require "github.com/dewasm/go-mruby-pure"
+
+module Main
+  def TranspileToGo(source) # (string) -> (string, error)
+    vm, err = mruby.New()
+    if err
+      return "", err
+    end
+    _, err = vm.LoadIrep(Bundle)
+    if err
+      return "", err
+    end
+    v, err = vm.Eval(fmt.Sprintf("Gob.transpile_to_go(%s)", strconv.Quote(source)))
+    if err
+      return "", err
+    end
+    s, err = v.AsString()
+    if err
+      return "", err
+    end
+    return s, nil
+  end
+end

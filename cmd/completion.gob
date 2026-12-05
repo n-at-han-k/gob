@@ -1,0 +1,26 @@
+require "os"
+
+require "github.com/spf13/cobra"
+
+module Main
+  def NewCompletionCmd(root) # (*cobra.Command) -> *cobra.Command
+    return @cobra.Command.new(
+      Use: "completion [bash|zsh|fish]",
+      Short: "Generate shell completion script",
+      Args: cobra.ExactArgs(1),
+      ValidArgs: ["bash", "zsh", "fish"],
+      RunE: lambda { |cmd, args| # (*cobra.Command, []string) -> error
+        case args[0]
+        when "bash"
+          return root.GenBashCompletion(os.Stdout)
+        when "zsh"
+          return root.GenZshCompletion(os.Stdout)
+        when "fish"
+          return root.GenFishCompletion(os.Stdout, true)
+        else
+          return cmd.Usage()
+        end
+      }
+    )
+  end
+end

@@ -1,0 +1,84 @@
+require "fmt"
+require "io"
+require "os"
+require "path/filepath"
+require "sort"
+require "strings"
+
+module Main
+  def ReadSource(path) # (string) -> (string, string, error)
+    if path == "-"
+      b, err = io.ReadAll(os.Stdin)
+      if err
+        return "", "", err
+      end
+      return string(b), "stdin", nil
+    end
+    b, err = os.ReadFile(path)
+    if err
+      return "", "", err
+    end
+    return string(b), path, nil
+  end
+
+  def FilesFrom(paths) # ([]string) -> ([]string, error)
+    if len(paths) == 0
+      paths = ["."]
+    end
+    seen = {} # map[string]bool
+    out = [] # []string
+    paths.each do |p|
+      matches, err = ExpandPath(p)
+      if err
+        return nil, err
+      end
+      matches.each do |m|
+        if seen[m]
+          next
+        end
+        seen[m] = true
+        out = append(out, m)
+      end
+    end
+    return out, nil
+  end
+
+  def ExpandPath(path) # (string) -> ([]string, error)
+    if path == "-"
+      return ["-"], nil
+    end
+    info, err = os.Stat(path)
+    if err
+      return nil, err
+    end
+    if !info.IsDir()
+      return [path], nil
+    end
+    matches = [] # []string
+    err = filepath.WalkDir(path, lambda { |p, d, walkErr| # (string, os.DirEntry, error) -> error
+      if walkErr
+        return walkErr
+      end
+      if !d.IsDir() && strings.HasSuffix(d.Name(), ".gob")
+        matches = append(matches, p)
+      end
+      return nil
+    })
+    if err
+      return nil, err
+    end
+    sort.Strings(matches)
+    if len(matches) == 0
+      return nil, fmt.Errorf("No .gob files found in %s", path)
+    end
+    return matches, nil
+  end
+
+  def WriteOutput(output, path) # (string, string) -> error
+    if path == "" || path == "-"
+      _, err = os.Stdout.WriteString(output)
+      return err
+    end
+    return os.WriteFile(path, output.bytes, 0644)
+  end
+end

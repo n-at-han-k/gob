@@ -1,0 +1,17 @@
+require "fmt"
+
+require "github.com/spf13/cobra"
+
+module Main
+  var :Version, string, "dev"
+
+  def NewVersionCmd # () -> *cobra.Command
+    return @cobra.Command.new(
+      Use: "version",
+      Short: "Print Gob version",
+      Run: lambda { |_cmd, _args| # (*cobra.Command, []string) -> ()
+        fmt.Println(Version)
+      }
+    )
+  end
+end

@@ -1,0 +1,61 @@
+require "fmt"
+require "os"
+require "os/exec"
+require "path/filepath"
+
+require "github.com/spf13/cobra"
+
+module Main
+  def NewRunCmd # () -> *cobra.Command
+    return @cobra.Command.new(
+      Use: "run FILE [ARGS...]",
+      Short: "Transpile and run a Gob program",
+      Args: cobra.MinimumNArgs(1),
+      DisableFlagParsing: true,
+      RunE: lambda { |_cmd, args| # (*cobra.Command, []string) -> error
+        file = args[0]
+        program_args = args[1..]
+        return RunGob(file, program_args)
+      }
+    )
+  end
+
+  def RunGob(file, program_args) # (string, []string) -> error
+    source, path, err = ReadSource(file)
+    if err
+      return err
+    end
+    go_source, err = TranspileSource(source, path)
+    if err
+      return err
+    end
+
+    dir, err = os.MkdirTemp("", "gob-")
+    if err
+      return err
+    end
+    defer(os.RemoveAll(dir))
+
+    main_file = filepath.Join(dir, "main.go")
+    err = os.WriteFile(main_file, go_source.bytes, 0644)
+    if err
+      return err
+    end
+
+    go_args = ["run", main_file] + program_args
+    c = exec.Command("go", go_args...)
+    c.Stdin = os.Stdin
+    c.Stdout = os.Stdout
+    c.Stderr = os.Stderr
+    c.Env = os.Environ()
+    err = c.Run()
+    if err
+      exit_err, ok = err.(*exec.ExitError)
+      if ok
+        os.Exit(exit_err.ExitCode())
+      end
+      return fmt.Errorf("go run: %w", err)
+    end
+    return nil
+  end
+end

@@ -1,0 +1,85 @@
+require "fmt"
+require "os"
+require "os/exec"
+require "path/filepath"
+require "strings"
+
+require "github.com/spf13/cobra"
+
+module Main
+  def NewBuildCmd # () -> *cobra.Command
+    var :output, string, ""
+
+    cmd = @cobra.Command.new(
+      Use: "build FILE",
+      Short: "Transpile and build a Gob program",
+      Args: cobra.ExactArgs(1),
+      RunE: lambda { |_cmd, args| # (*cobra.Command, []string) -> error
+        return RunBuild(args[0], output)
+      }
+    )
+
+    cmd.Flags().StringVarP(output, "output", "o", "", "Write binary to FILE")
+    return cmd
+  end
+
+  def RunBuild(file, output) # (string, string) -> error
+    source, path, err = ReadSource(file)
+    if err
+      return err
+    end
+    goSource, err = TranspileSource(source, path)
+    if err
+      return err
+    end
+
+    if output == ""
+      if file == "-"
+        output = "gob"
+      else
+        base = filepath.Base(file)
+        output = strings.TrimSuffix(base, ".gob")
+      end
+    end
+
+    dir = filepath.Dir(output)
+    if dir != "." && dir != ""
+      err = os.MkdirAll(dir, 0755)
+      if err
+        return err
+      end
+    end
+
+    absOutput, err = filepath.Abs(output)
+    if err
+      return err
+    end
+
+    tmpDir, err = os.MkdirTemp("", "gob-")
+    if err
+      return err
+    end
+    defer(os.RemoveAll(tmpDir))
+
+    mainFile = filepath.Join(tmpDir, "main.go")
+    err = os.WriteFile(mainFile, goSource.bytes, 0644)
+    if err
+      return err
+    end
+
+    c = exec.Command("go", "build", "-o", absOutput, mainFile)
+    c.Stdin = os.Stdin
+    c.Stdout = os.Stdout
+    c.Stderr = os.Stderr
+    c.Env = os.Environ()
+    err = c.Run()
+    if err
+      exitErr, ok = err.(*exec.ExitError)
+      if ok
+        os.Exit(exitErr.ExitCode())
+      end
+      return fmt.Errorf("go build: %w", err)
+    end
+    return nil
+  end
+end

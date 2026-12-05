@@ -1,0 +1,150 @@
+require "fmt"
+require "go/format"
+require "os"
+require "path/filepath"
+require "strings"
+
+require "github.com/spf13/cobra"
+
+module Main
+  def NewTranspileCmd # () -> *cobra.Command
+    var :output, string, ""
+
+    cmd = @cobra.Command.new(
+      Use: "transpile [PATH...]",
+      Short: "Transpile Gob source to Go",
+      RunE: lambda { |_cmd, args| # (*cobra.Command, []string) -> error
+        return RunTranspile(args, output)
+      }
+    )
+
+    cmd.Flags().StringVarP(output, "output", "o", "", "Write Go to FILE, or to DIR for a directory of input")
+    return cmd
+  end
+
+  record TranspileInput, file: :string, relative: :string
+
+  def RunTranspile(paths, output) # ([]string, string) -> error
+    inputs, isTree, err = TranspileInputs(paths)
+    if err
+      return err
+    end
+
+    if len(inputs) == 1 && !isTree
+      file = inputs[0].File
+      source, path, err = ReadSource(file)
+      if err
+        return err
+      end
+      goSource, err = TranspileSource(source, path)
+      if err
+        return err
+      end
+      return WriteOutput(goSource, output)
+    end
+
+    inputs.each do |input|
+      source, path, err = ReadSource(input.File)
+      if err
+        return err
+      end
+      goSource, err = TranspileSource(source, path)
+      if err
+        return err
+      end
+      dest, err = TranspileDestination(input.File, input.Relative, output)
+      if err
+        return err
+      end
+      err = WriteOutput(goSource, dest)
+      if err
+        return err
+      end
+    end
+    return nil
+  end
+
+  def TranspileInputs(paths) # ([]string) -> ([]TranspileInput, bool, error)
+    if len(paths) == 0
+      paths = ["."]
+    end
+    isTree = false
+    paths.each do |p|
+      if p == "-"
+        next
+      end
+      info, err = os.Stat(p)
+      if err == nil && info.IsDir()
+        isTree = true
+        break
+      end
+    end
+
+    seen = {} # map[string]bool
+    out = [] # []TranspileInput
+    paths.each do |p|
+      if p == "-"
+        if seen[p]
+          next
+        end
+        seen[p] = true
+        out = append(out, TranspileInput.new(File: p, Relative: "stdin.gob"))
+        next
+      end
+
+      info, err = os.Stat(p)
+      if err
+        return nil, false, err
+      end
+      if info.IsDir()
+        matches, err = ExpandPath(p)
+        if err
+          return nil, false, err
+        end
+        matches.each do |file|
+          if seen[file]
+            next
+          end
+          seen[file] = true
+          rel, err = filepath.Rel(p, file)
+          if err
+            return nil, false, err
+          end
+          out = append(out, TranspileInput.new(File: file, Relative: rel))
+        end
+      else
+        if seen[p]
+          next
+        end
+        seen[p] = true
+        out = append(out, TranspileInput.new(File: p, Relative: filepath.Base(p)))
+      end
+    end
+    return out, isTree, nil
+  end
+
+  def TranspileDestination(file, relative, output) # (string, string, string) -> (string, error)
+    if output == ""
+      return strings.TrimSuffix(file, ".gob") + ".go", nil
+    end
+    goRel = strings.TrimSuffix(relative, ".gob") + ".go"
+    dest = filepath.Join(output, goRel)
+    err = os.MkdirAll(filepath.Dir(dest), 0755)
+    if err
+      return "", err
+    end
+    return dest, nil
+  end
+
+  def TranspileSource(source, path) # (string, string) -> (string, error)
+    goSource, err = TranspileToGo(source)
+    if err
+      return "", fmt.Errorf("transpile %s: %w", path, err)
+    end
+    formatted, err = format.Source(goSource.bytes)
+    if err
+      return goSource, nil
+    end
+    return string(formatted), nil
+  end
+end

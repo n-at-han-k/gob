@@ -1,0 +1,31 @@
+require "fmt"
+require "os"
+
+require "github.com/spf13/cobra"
+
+module Main
+  def main # ()
+    root = @cobra.Command.new(
+      Use: "gob",
+      Short: "Transpile Gob source to Go",
+      Long: Gobby + "\nTranspile Gob source to Go.",
+      Version: Version,
+      SilenceUsage: true,
+      SilenceErrors: true
+    )
+
+    root.AddCommand(NewBuildCmd())
+    root.AddCommand(NewCompletionCmd(root))
+    root.AddCommand(NewFmtCmd())
+    root.AddCommand(NewRunCmd())
+    root.AddCommand(NewTranspileCmd())
+    root.AddCommand(NewVetCmd())
+    root.AddCommand(NewVersionCmd())
+
+    err = root.Execute()
+    if err
+      fmt.Fprintln(os.Stderr, "gob:", err)
+      os.Exit(1)
+    end
+  end
+end

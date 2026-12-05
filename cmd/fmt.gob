@@ -1,0 +1,52 @@
+require "os"
+
+require "github.com/spf13/cobra"
+
+module Main
+  def NewFmtCmd # () -> *cobra.Command
+    return @cobra.Command.new(
+      Use: "fmt [PATH...]",
+      Short: "Format Gob source in place",
+      RunE: lambda { |_cmd, args| # (*cobra.Command, []string) -> error
+        return RunFmt(args)
+      }
+    )
+  end
+
+  def RunFmt(paths) # ([]string) -> error
+    files, err = FilesFrom(paths)
+    if err
+      return err
+    end
+
+    files.each do |file|
+      source, _, err = ReadSource(file)
+      if err
+        return err
+      end
+
+      formatted = Autocorrect(source)
+
+      if file == "-"
+        _, err = os.Stdout.WriteString(formatted)
+        if err
+          return err
+        end
+        next
+      end
+
+      if formatted != source
+        err = os.WriteFile(file, formatted.bytes, 0644)
+        if err
+          return err
+        end
+      end
+    end
+
+    return nil
+  end
+
+  def Autocorrect(source) # (string) -> string
+    return source
+  end
+end

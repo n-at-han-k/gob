@@ -1,0 +1,7 @@
+module Main
+  #go:embed bundle.mrb
+  var :Bundle, "[]byte"
+
+  #go:embed gobby.txt
+  var :Gobby, string
+end

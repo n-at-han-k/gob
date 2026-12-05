@@ -1,0 +1,9 @@
+require "fmt"
+require "io"
+
+module Main
+  def RenderError(w, err) # (io.Writer, error) -> ()
+    return if err == nil
+    fmt.Fprintf(w, "gob: %s\n", err.Error())
+  end
+end

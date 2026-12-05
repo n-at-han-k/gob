@@ -1,0 +1,13 @@
+require "github.com/spf13/cobra"
+
+module Main
+  def NewVetCmd # () -> *cobra.Command
+    return @cobra.Command.new(
+      Use: "vet [PATH...]",
+      Short: "Validate Gob source",
+      RunE: lambda { |_cmd, _args| # (*cobra.Command, []string) -> error
+        return nil
+      }
+    )
+  end
+end
