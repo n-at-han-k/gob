@@ -96,9 +96,13 @@
 
             buildInputs = [
               pkgs.ruby
+              pkgs.rake
               pkgs.bundix
+              pkgs.bison
+              pkgs.zig_0_16
               pkgs.go_latest
               pkgs.gopls
+              dewasm
             ];
 
             shellHook = /* bash */ ''
@@ -106,26 +110,6 @@
               export BUNDLE_FROZEN=false
               export RUBYLIB="$PWD/lib''${RUBYLIB:+:$RUBYLIB}"
               export PATH="$PWD/build:$PWD/exe''${PATH:+:$PATH}"
-              export GEM_HOME="$(ruby -e 'print Gem.default_dir')"
-              export GEM_PATH="$GEM_HOME"
-            '';
-          };
-
-          mruby = pkgs.mkShell {
-            nativeBuildInputs = [ pkgs.pkg-config ];
-
-            buildInputs = [
-              pkgs.ruby
-              pkgs.rake
-              pkgs.bison
-              pkgs.zig_0_16
-              pkgs.go
-              dewasm
-            ];
-
-            shellHook = /* bash */ ''
-              export BUNDLE_GEMFILE="$PWD/mruby/Gemfile"
-              export BUNDLE_FROZEN=false
               export GEM_HOME="$(ruby -e 'print Gem.default_dir')"
               export GEM_PATH="$GEM_HOME"
             '';

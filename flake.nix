@@ -36,7 +36,7 @@
               export HOME=$TMPDIR
               mkdir -p mruby/out
               cp -r ${self'.packages.mruby-dewasm} mruby/out/mruby-dewasm
-              cp -r ${self'.packages.mruby-native} mruby/out/mruby-native
+              cp -r ${self'.packages.mruby-wasm} mruby/out/mruby-wasm
               cp -r ${self'.packages.syntax-tree-src} mruby/out/syntax-tree-src
               cp -r ${self'.packages.prettier-print-src} mruby/out/prettier-print-src
               chmod -R u+w mruby/out

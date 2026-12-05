@@ -45,9 +45,7 @@ Commands:
 
 <hr>
 
-## Install
-
-### Debian/Ubuntu
+## Debian/Ubuntu
 
 To install:
 
@@ -70,7 +68,7 @@ sudo apt update
 sudo apt install gob
 ```
 
-### Fedora/RHEL
+## Fedora/RHEL
 
 To install:
 
@@ -85,13 +83,13 @@ To upgrade:
 sudo dnf upgrade gob
 ```
 
-### Nix
+## Nix
 
 ```sh
 nix profile install github:n-at-han-k/gob
 ```
 
-### openSUSE/SUSE
+## openSUSE/SUSE
 
 To install:
 
@@ -108,13 +106,13 @@ sudo zypper refresh
 sudo zypper update gob
 ```
 
-### Homebrew (Linux)
+## Homebrew (Linux)
 
 ```sh
 brew install n-at-han-k/tap/gob
 ```
 
-### Arch Linux
+## Arch Linux
 
 To install, add the repo key and repo to `/etc/pacman.conf`:
 

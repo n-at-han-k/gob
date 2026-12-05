@@ -38,7 +38,7 @@ task :build => "build:gob"
 
 namespace :build do
   desc "Assemble build/ with everything go build needs, without compiling"
-  task :"gob:assemble" => ["build:mruby:dewasm", "build:mruby:native"] do
+  task :"gob:assemble" do
     FileUtils.rm_rf(BUILD_DIR)
     FileUtils.mkdir_p(BUILD_DIR)
 
@@ -83,7 +83,7 @@ namespace :build do
       end
     end
 
-    sh "mruby/out/mruby-native/bin/mrbc", "-o", "#{BUILD_DIR}/bundle.mrb", bundle_rb
+    sh "mruby/out/mruby-wasm/bin/mrbc", "-o", "#{BUILD_DIR}/bundle.mrb", bundle_rb
 
     FileUtils.cp(Dir["cmd/*.go"], BUILD_DIR)
     FileUtils.cp("cmd/gobby.txt", "#{BUILD_DIR}/gobby.txt")
@@ -94,7 +94,7 @@ namespace :build do
   end
 
   desc "Build gob binary"
-  task :gob => [:"gob:assemble"] do
+  task :gob => ["build:mruby:dewasm", :"gob:assemble"] do
     cd BUILD_DIR do
       sh({ "CGO_ENABLED" => "0" }, "go build -o ./gob .")
     end
