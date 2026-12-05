@@ -24,6 +24,15 @@
         let
           version = pkgs.lib.strings.trim (builtins.readFile ./VERSION);
 
+          gemset = import ./gemset.nix;
+          gems = pkgs.bundlerEnv {
+            name = "gob-gems";
+            ruby = pkgs.ruby;
+            gemfile = ./Gemfile;
+            lockfile = ./Gemfile.lock;
+            inherit gemset;
+          };
+
           gobAssembled = pkgs.stdenv.mkDerivation {
             pname = "gob-assembled";
             inherit version;
@@ -70,6 +79,30 @@
             inherit gob;
             deb = import ./dist/debian.nix { inherit pkgs gob version; gobSrc = gobAssembled; };
             rpm = import ./dist/fedora.nix { inherit pkgs gob version; gobSrc = gobAssembled; };
+          };
+
+          devShells.default = pkgs.mkShell {
+            nativeBuildInputs = [ pkgs.pkg-config ];
+
+            buildInputs = [
+              gems
+              gems.wrappedRuby
+              pkgs.bundix
+              pkgs.rake
+              pkgs.bison
+              pkgs.zig_0_16
+              pkgs.go_latest
+              pkgs.gopls
+              self'.packages.dewasm
+            ];
+
+            shellHook = /* bash */ ''
+              export BUNDLE_FORCE_RUBY_PLATFORM=false
+              export BUNDLE_GEMFILE="$PWD/Gemfile"
+              export BUNDLE_FROZEN=false
+              export RUBYLIB="$PWD/lib''${RUBYLIB:+:$RUBYLIB}"
+              export PATH="$PWD/build:$PWD/exe''${PATH:+:$PATH}"
+            '';
           };
         };
     };

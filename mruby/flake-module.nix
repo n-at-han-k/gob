@@ -2,7 +2,6 @@
 {
   partitionedAttrs = {
     packages = "mruby";
-    devShells = "mruby";
   };
 
   partitions.mruby.extraInputsFlake = ./.;
@@ -88,30 +87,6 @@
           mruby-dewasm = mrubyDewasm;
 
           default = mrubyDewasm;
-        };
-
-        devShells = {
-          default = pkgs.mkShell {
-            nativeBuildInputs = [ pkgs.pkg-config ];
-
-            buildInputs = [
-              pkgs.ruby
-              pkgs.rake
-              pkgs.bundix
-              pkgs.bison
-              pkgs.zig_0_16
-              pkgs.go_latest
-              pkgs.gopls
-              dewasm
-            ];
-
-            shellHook = /* bash */ ''
-              export BUNDLE_GEMFILE="$PWD/Gemfile"
-              export BUNDLE_FROZEN=false
-              export RUBYLIB="$PWD/lib''${RUBYLIB:+:$RUBYLIB}"
-              export PATH="$PWD/build:$PWD/exe''${PATH:+:$PATH}"
-            '';
-          };
         };
       };
   };
