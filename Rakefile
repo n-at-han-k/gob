@@ -1,6 +1,8 @@
 require "rake"
 require "fileutils"
 
+load File.expand_path("mruby/build.rake", __dir__)
+
 desc "Default: hello"
 task default: [:hello]
 
