@@ -124,12 +124,18 @@ namespace :build do
     end
 
     sh "mruby/out/mruby-wasm/bin/mrbc", "-o", "#{BUILD_DIR}/bundle.mrb", bundle_rb
+
+    sh "gob", "transpile", "cmd", "-o", "#{BUILD_DIR}/cmd"
+    FileUtils.cp("cmd/gobby.txt", "#{BUILD_DIR}/cmd")
+    FileUtils.cp("#{BUILD_DIR}/bundle.mrb", "#{BUILD_DIR}/cmd")
+    FileUtils.cp(["go.mod", "go.sum"], BUILD_DIR)
+    FileUtils.cp(["LICENSE", "README.md"], BUILD_DIR)
   end
 
   desc "Build gob binary"
   task :gob => ["build:mruby:dewasm", :"gob:assemble"] do
     cd BUILD_DIR do
-      sh({ "CGO_ENABLED" => "0" }, "go build -o ./gob .")
+      sh({ "CGO_ENABLED" => "0" }, "go", "build", "-o", "./gob", "./cmd")
     end
   end
 end

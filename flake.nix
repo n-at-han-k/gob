@@ -94,11 +94,6 @@
               cp -r ${self'.packages.syntax-tree-src} mruby/out/syntax-tree-src
               cp -r ${self'.packages.prettier-print-src} mruby/out/prettier-print-src
               rake build:gob:assemble
-              gob transpile cmd -o ./build/cmd
-              cp cmd/gobby.txt build/cmd
-              cp build/bundle.mrb build/cmd
-              cp go.mod go.sum build/
-              cp LICENSE README.md build/
             '';
 
             installPhase = ''
