@@ -18,6 +18,30 @@
         "type": "github"
       }
     },
+    "gob-bin-aarch64-linux": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-Ju9GaURzbf7/zEc2GKhzNzdaVixrP74MlBCJ1vqLXDw=",
+        "type": "file",
+        "url": "https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_arm64"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_arm64"
+      }
+    },
+    "gob-bin-x86_64-linux": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-mZMV5NRTJvLWPRVCnmlERuLncfMCkTatWnTUgNsDBK8=",
+        "type": "file",
+        "url": "https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_amd64"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_amd64"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795234589,
@@ -52,6 +76,8 @@
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
+        "gob-bin-aarch64-linux": "gob-bin-aarch64-linux",
+        "gob-bin-x86_64-linux": "gob-bin-x86_64-linux",
         "nixpkgs": "nixpkgs"
       }
     }

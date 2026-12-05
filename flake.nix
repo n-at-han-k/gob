@@ -4,6 +4,18 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
+
+    # Bootstrap compiler: the last released `gob` binary, used to transpile
+    # this tree's own cmd/ sources before buildGoModule compiles them.
+    # Bump the version in both URLs and run `nix flake lock` on release.
+    gob-bin-x86_64-linux = {
+      url = "https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_amd64";
+      flake = false;
+    };
+    gob-bin-aarch64-linux = {
+      url = "https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_arm64";
+      flake = false;
+    };
   };
 
   outputs = inputs@{ flake-parts, ... }:
@@ -33,7 +45,10 @@
             x86_64-darwin = { platform = "x86_64-darwin"; sha256 = "15m4rlngxc2ff6pb4b1a11fbvkxl16vn4jgndh4kacng4c2kjw5a"; };
           }.${system};
 
-          gobPack = (import ./gob-lang.nix).${system};
+          gobBootstrap = {
+            x86_64-linux = inputs.gob-bin-x86_64-linux;
+            aarch64-linux = inputs.gob-bin-aarch64-linux;
+          }.${system} or (throw "gob: no released bootstrap binary for system ${system} yet");
 
           gemset = import ./gemset.nix;
 
@@ -46,9 +61,6 @@
             gemset = pkgs.lib.recursiveUpdate gemset {
               ffi.platform = ffiPack.platform;
               ffi.source.sha256 = ffiPack.sha256;
-
-              gob-lang.platform = gobPack.platform;
-              gob-lang.source.sha256 = gobPack.sha256;
             };
           };
           version = pkgs.lib.strings.trim (builtins.readFile ./VERSION);
@@ -62,7 +74,9 @@
 
             buildPhase = ''
               export HOME=$TMPDIR
-              mkdir -p mruby/out
+              mkdir -p mruby/out $TMPDIR/bin
+              install -Dm755 ${gobBootstrap} $TMPDIR/bin/gob
+              export PATH="$TMPDIR/bin:$PATH"
               cp -r ${self'.packages.mruby-dewasm} mruby/out/mruby-dewasm
               cp -r ${self'.packages.mruby-wasm} mruby/out/mruby-wasm
               cp -r ${self'.packages.syntax-tree-src} mruby/out/syntax-tree-src
