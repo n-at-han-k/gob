@@ -33,7 +33,7 @@
           pname = "dewasm";
           version = "0.1.0";
           src = dewasm-src;
-          cargoLock.lockFile = "${dewasm}/Cargo.lock";
+          cargoLock.lockFile = "${dewasm-src}/Cargo.lock";
           cargoBuildFlags = [ "-p" "dewasm" ];
           doCheck = false;
         };

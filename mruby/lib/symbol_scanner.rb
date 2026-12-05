@@ -107,7 +107,7 @@ def scan_mruby_gems
   drop = %w[
     mruby-bin-mrbc mruby-bin-mruby mruby-bin-mirb mruby-bin-strip mruby-bin-config
     mruby-test mruby-bintest
-    mruby-io mruby-dir mruby-socket mruby-errno mruby-env
+    mruby-io mruby-io-ftype mruby-dir mruby-socket mruby-errno mruby-env
     mruby-exit mruby-sleep
   ]
   drop.each do |gem|
@@ -125,7 +125,7 @@ def scan_mruby_gems
     needs.to_a.each do |name|
       gemspec = File.join(gems_dir, name, "mrbgem.rake")
       next unless File.file?(gemspec)
-      File.read(gemspec, mode: "rb").scan(/add_dependency\(['"]([^'"]+)['"]/).each do |(dep,)|
+      File.read(gemspec, mode: "rb").scan(/add_dependency\(['"]([^'"]+)['"]/).flatten.each do |dep|
         next if needs.include?(dep)
         next unless File.directory?(File.join(gems_dir, dep))
         needs << dep
