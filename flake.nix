@@ -125,6 +125,7 @@
               pkgs.zig_0_16
               pkgs.go_latest
               pkgs.gopls
+              pkgs.gnupg
               self'.packages.dewasm
             ];
 
@@ -133,7 +134,7 @@
               export BUNDLE_FORCE_RUBY_PLATFORM=false
               export BUNDLE_GEMFILE="$PWD/Gemfile"
               export BUNDLE_FROZEN=false
-              export PATH="$PWD/build:$PATH"
+              export PATH="$PWD/build:$PWD/hack:$PATH"
             '';
           };
         };

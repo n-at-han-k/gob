@@ -5,3 +5,6 @@ your-mum-is-a-gangsta-g/**/*
 /pkg/
 /build/
 result
+
+# repo signing private key (public key in hack/repo-signing/public.gpg is committed)
+hack/repo-signing/private.asc
