@@ -1,132 +1,382 @@
-name: Release binary
+name: release
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - VERSION
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag to publish to (created if it does not exist)"
-        required: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   build:
-    name: ${{ matrix.nix_system }}
+    name: build (${{ matrix.goos }}-${{ matrix.goarch }})
     runs-on: ${{ matrix.runner }}
-    # Whole-program type inference over gob's dependency graph (rubocop,
-    # parser, prism, syntax_tree) dominates the build and is single-threaded;
-    # locally it runs for well over ten minutes before it even starts
-    # emitting C. The default 360 is plenty, but be explicit about why.
-    timeout-minutes: 180
     strategy:
       fail-fast: false
-      # Keyed on Nix's system strings, because that is what the flake selects
-      # on. The runner labels match native.yml's -- macos-14 and macos-13 are
-      # retired and a job asking for either is cancelled before its first
-      # step, reporting no error anywhere.
       matrix:
         include:
-          - { nix_system: x86_64-linux,   runner: ubuntu-24.04 }
-          - { nix_system: aarch64-linux,  runner: ubuntu-24.04-arm }
-          - { nix_system: aarch64-darwin, runner: macos-15 }
-          # No x86_64-darwin lane. Nix itself has dropped it: the 2.36
-          # installer has no x86_64-darwin case at all (only aarch64-darwin)
-          # and the tarball 404s, so install-nix-action dies with "sorry,
-          # there is no binary distribution of Nix for your platform". nixpkgs
-          # 26.05 is the last release to support the platform anyway. An Intel
-          # mac can still install the gem (native.yml builds that lane).
+          - goos: linux
+            goarch: amd64
+            deb_arch: amd64
+            rpm_arch: x86_64
+            runner: ubuntu-latest
+          - goos: linux
+            goarch: arm64
+            deb_arch: arm64
+            rpm_arch: aarch64
+            runner: ubuntu-24.04-arm
+
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v6
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Build binary
+        run: |
+          out=$(nix build .#gob --no-link --print-out-paths)
+          rm -rf release-artifacts
+          mkdir -p release-artifacts
+          install -Dm755 "$out/bin/gob" "release-artifacts/gob_${{ matrix.goos }}_${{ matrix.goarch }}"
+
+      - name: Build deb
+        run: |
+          out=$(nix build .#deb --no-link --print-out-paths)
+          mkdir -p release-artifacts
+          cp "$out"/*.deb release-artifacts/
+          cp "$out"/*.deb "release-artifacts/gob_${{ matrix.deb_arch }}.deb"
+
+      - name: Build rpm
+        run: |
+          out=$(nix build .#rpm --no-link --print-out-paths)
+          mkdir -p release-artifacts
+          cp "$out"/*.rpm release-artifacts/
+          cp "$out"/*.${{ matrix.rpm_arch }}.rpm "release-artifacts/gob_${{ matrix.rpm_arch }}.rpm"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          # refs/ is ten submodules of reference material (the Go tree, the
-          # syntax_tree family). flake.nix compiles lib/ and exe/ only, so
-          # fetching them would add minutes and change nothing.
-          submodules: false
+          name: gob_${{ matrix.goos }}_${{ matrix.goarch }}
+          path: release-artifacts/*
 
-      - uses: cachix/install-nix-action@v32
+  release:
+    name: release
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.tag.outputs.exists == 'false' }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
         with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
-            # spinel forks cc per compile; let it use the whole runner.
-            max-jobs = auto
+          path: release-artifacts
+          merge-multiple: true
 
-      # Caches /nix/store through GitHub's own cache, so no Cachix account or
-      # token is needed. The key is the dependency closure, NOT the sources:
-      # that way a run whose lib/ changed still restores the spinel toolchain,
-      # the gem set and stdenv (minutes of downloads) and only re-does the
-      # part that actually changed.
-      #
-      # Worth being clear about what this does and does not buy: when the
-      # sources are untouched the built gob is already in the restored store
-      # and `nix build` returns at once, which is what makes re-dispatching
-      # this workflow cheap. It cannot shorten a real source change -- that
-      # cost is spinel's whole-program inference, and it is unavoidable.
-      - uses: nix-community/cache-nix-action@v7
-        with:
-          primary-key: nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock', 'flake.nix', 'Gemfile.lock', 'gemset.nix') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-${{ runner.arch }}-
-          # Save even when the build fails, so a failed run still leaves the
-          # dependency closure behind for the next attempt. Debugging this
-          # workflow is otherwise a 30-minute round trip every time.
-          save: true
-          # GitHub allows 10GB of cache per repository, shared across keys.
-          gc-max-store-size-linux: 5G
-          gc-max-store-size-macos: 5G
-          # Keep one cache per key and drop older ones, rather than filling
-          # the repository quota with every dependency bump.
-          purge: true
-          purge-prefixes: nix-${{ runner.os }}-${{ runner.arch }}-
-          purge-created: 0
-          purge-primary-key: never
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v23
 
-      - name: Build
-        run: nix build .#gob -L
+      - name: Install signing tools
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnupg
 
-      - name: Record the version
+      - name: Import GPG key
+        if: steps.tag.outputs.exists != 'true'
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [ -z "$GPG_PRIVATE_KEY" ]; then
+            echo "::error::GPG_PRIVATE_KEY secret is required to sign release packages"
+            exit 1
+          fi
+          mkdir -p ~/.gnupg
+          chmod 700 ~/.gnupg
+          printf '%s\n' "pinentry-mode loopback" > ~/.gnupg/gpg.conf
+          printf '%s\n' "allow-loopback-pinentry" > ~/.gnupg/gpg-agent.conf
+          printf '%s\n' "allow-preset-passphrase" >> ~/.gnupg/gpg-agent.conf
+          gpgconf --kill gpg-agent || true
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+          echo "KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
+          if [ -n "$GPG_PASSPHRASE" ]; then
+            echo "GPG_PASSPHRASE=$GPG_PASSPHRASE" >> "$GITHUB_ENV"
+          fi
+
+      - name: Sign RPMs
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          printf '%%_gpg_name %s\n' "$KEY_ID" > ~/.rpmmacros
+          if [ -n "${GPG_PASSPHRASE:-}" ]; then
+            keygrip=$(gpg --with-keygrip --list-secret-keys "$KEY_ID" | awk '/Keygrip/ { print $3; exit }')
+            preset=$(find /usr/lib -name gpg-preset-passphrase -type f 2>/dev/null | head -1)
+            printf '%s' "$GPG_PASSPHRASE" | "$preset" --preset "$keygrip"
+          fi
+          nix shell nixpkgs#rpm nixpkgs#gnupg -c rpmsign --addsign release-artifacts/*.rpm
+
+      - name: Checksums
+        run: |
+          cd release-artifacts
+          sha256sum * > checksums.txt
+          cat checksums.txt
+
+      - name: Read version
         id: version
-        run: echo "version=$(nix eval --raw .#gob.version)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
 
-      # The whole point of the exercise, so assert it rather than trust it. A
-      # binary that still reaches into /nix/store runs on this runner and
-      # nowhere else, and that failure would otherwise surface as a bug report
-      # from whoever downloaded it.
-      - name: Verify it is standalone
+      - name: Check existing tag
+        id: tag
+        env:
+          VERSION: v${{ steps.version.outputs.version }}
         run: |
-          bin=$(readlink -f result/bin/gob)
-          case "$(uname -s)" in
-            Linux)
-              file "$bin"
-              file "$bin" | grep -q 'statically linked'
-              ;;
-            Darwin)
-              otool -L "$bin"
-              # macOS cannot static-link libSystem and does not need to: it
-              # lives at a fixed path on every mac. Anything from the store,
-              # though, makes the binary unshippable.
-              ! otool -L "$bin" | grep -q /nix/store
-              ;;
-          esac
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Tag $VERSION already exists; skipping release"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Smoke test
-        run: |
-          ./result/bin/gob version
-          ./result/bin/gob help
-
-      - name: Stage the asset
-        id: stage
-        run: |
-          asset="gob-${{ steps.version.outputs.version }}-${{ matrix.nix_system }}"
-          # Copied out of the store, not symlinked, and made writable so
-          # upload-artifact can read it as an ordinary file.
-          install -m 755 result/bin/gob "$asset"
-          echo "asset=$asset" >> "$GITHUB_OUTPUT"
-          sha256sum "$asset" 2>/dev/null || shasum -a 256 "$asset"
-
-      - uses: actions/upload-artifact@v7
+      - name: Create tag and GitHub Release
+        if: steps.tag.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
         with:
-          name: gob-${{ matrix.nix_system }}
-          path: ${{ steps.stage.outputs.asset }}
-          if-no-files-found: error
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: v${{ steps.version.outputs.version }}
+          files: release-artifacts/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
 
- 
+  publish-pages:
+    name: publish apt/rpm repos
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Install repo tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils createrepo-c gnupg rpm pacman-package-manager libarchive-tools zstd
+
+      - name: Import GPG key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [ -z "$GPG_PRIVATE_KEY" ]; then
+            echo "::error::GPG_PRIVATE_KEY secret is required to publish signed repos"
+            exit 1
+          fi
+          mkdir -p ~/.gnupg
+          chmod 700 ~/.gnupg
+          printf '%s\n' "pinentry-mode loopback" > ~/.gnupg/gpg.conf
+          printf '%s\n' "allow-loopback-pinentry" > ~/.gnupg/gpg-agent.conf
+          printf '%s\n' "allow-preset-passphrase" >> ~/.gnupg/gpg-agent.conf
+          gpgconf --kill gpg-agent || true
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+          echo "KEY_ID=$KEY_ID" >> "$GITHUB_ENV"
+          if [ -n "$GPG_PASSPHRASE" ]; then
+            echo "GPG_PASSPHRASE=$GPG_PASSPHRASE" >> "$GITHUB_ENV"
+          fi
+
+      - name: Prepare gh-pages
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          git fetch origin gh-pages || true
+          if git rev-parse --verify origin/gh-pages >/dev/null 2>&1; then
+            git worktree add /tmp/gh-pages origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages /tmp/gh-pages
+            (cd /tmp/gh-pages && git rm -rf . >/dev/null 2>&1 || true)
+          fi
+
+      - name: Update APT repo
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          repo=/tmp/gh-pages
+          for arch in amd64 arm64; do
+            mkdir -p "$repo/apt/pool/main/c/gob" "$repo/apt/dists/stable/main/binary-$arch"
+            cp "release-artifacts/gob_${VERSION}_${arch}.deb" "$repo/apt/pool/main/c/gob/"
+          done
+
+          cd "$repo/apt"
+          for arch in amd64 arm64; do
+            dpkg-scanpackages --arch "$arch" pool/main > "dists/stable/main/binary-$arch/Packages"
+            gzip -kf "dists/stable/main/binary-$arch/Packages"
+          done
+
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="gob" \
+            -o APT::FTPArchive::Release::Label="gob" \
+            -o APT::FTPArchive::Release::Suite="stable" \
+            -o APT::FTPArchive::Release::Codename="stable" \
+            -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+            -o APT::FTPArchive::Release::Components="main" \
+            -o APT::FTPArchive::Release::Description="gob apt repository" \
+            release dists/stable > dists/stable/Release
+
+          gpg_args=(--batch --yes --pinentry-mode loopback --default-key "$KEY_ID")
+          if [ -n "${GPG_PASSPHRASE:-}" ]; then
+            gpg_args+=(--passphrase "$GPG_PASSPHRASE")
+          fi
+          gpg "${gpg_args[@]}" --clearsign -o dists/stable/InRelease dists/stable/Release
+          gpg "${gpg_args[@]}" -abs -o dists/stable/Release.gpg dists/stable/Release
+
+      - name: Update RPM repo
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          repo=/tmp/gh-pages
+
+          mkdir -p "$repo/rpm/x86_64" "$repo/rpm/aarch64"
+          cp "release-artifacts/gob-${VERSION}-1.x86_64.rpm" "$repo/rpm/x86_64/"
+          cp "release-artifacts/gob-${VERSION}-1.aarch64.rpm" "$repo/rpm/aarch64/"
+
+          printf '%%_gpg_name %s\n' "$KEY_ID" > ~/.rpmmacros
+          if [ -n "${GPG_PASSPHRASE:-}" ]; then
+            keygrip=$(gpg --with-keygrip --list-secret-keys "$KEY_ID" | awk '/Keygrip/ { print $3; exit }')
+            preset=$(find /usr/lib -name gpg-preset-passphrase -type f 2>/dev/null | head -1)
+            printf '%s' "$GPG_PASSPHRASE" | "$preset" --preset "$keygrip"
+          fi
+
+          for arch in x86_64 aarch64; do
+            rpmsign --addsign "$repo/rpm/$arch/"*.rpm
+            createrepo_c --update "$repo/rpm/$arch" || createrepo_c "$repo/rpm/$arch"
+            gpg_args=(--batch --yes --pinentry-mode loopback --default-key "$KEY_ID" --armor --detach-sign)
+            if [ -n "${GPG_PASSPHRASE:-}" ]; then
+              gpg_args+=(--passphrase "$GPG_PASSPHRASE")
+            fi
+            gpg "${gpg_args[@]}" -o "$repo/rpm/$arch/repodata/repomd.xml.asc" "$repo/rpm/$arch/repodata/repomd.xml"
+          done
+
+          cat > "$repo/rpm/gob.repo" <<'EOF'
+          [gob]
+          name=gob
+          baseurl=https://n-at-han-k.github.io/gob/rpm/$basearch
+          enabled=1
+          gpgcheck=1
+          repo_gpgcheck=1
+          gpgkey=https://n-at-han-k.github.io/gob/public.gpg
+          EOF
+
+      - name: Update Arch repo
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          repo=/tmp/gh-pages
+          builddate=$(date +%s)
+
+          build_arch_pkg() {
+            local arch="$1" bin="$2" pkgarch="$3"
+            local pkgdir pkgname size
+            pkgdir=$(mktemp -d)
+            pkgname="gob-${VERSION}-1-${pkgarch}.pkg.tar.zst"
+            install -Dm755 "$bin" "$pkgdir/usr/bin/gob"
+            size=$(du -sb "$pkgdir" | cut -f1)
+            cat > "$pkgdir/.PKGINFO" <<PKGINFO
+          pkgname = gob
+          pkgbase = gob
+          pkgver = ${VERSION}-1
+          pkgdesc = A Ruby-to-Go transpiler
+          url = https://github.com/n-at-han-k/gob
+          builddate = ${builddate}
+          packager = Nathan K
+          size = ${size}
+          arch = ${pkgarch}
+          license = GPL-3.0-or-later
+          provides = gob
+          conflicts = gob
+          PKGINFO
+            (cd "$pkgdir" && bsdtar --format=mtree --options='!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link' -czf .MTREE .PKGINFO usr)
+            (cd "$pkgdir" && bsdtar --format=gnutar --zstd -cf "$repo/arch/${pkgarch}/${pkgname}" .MTREE .PKGINFO usr)
+            rm -rf "$pkgdir"
+          }
+
+          gpg_args=(--batch --yes --pinentry-mode loopback --default-key "$KEY_ID")
+          if [ -n "${GPG_PASSPHRASE:-}" ]; then
+            keygrip=$(gpg --with-keygrip --list-secret-keys "$KEY_ID" | awk '/Keygrip/ { print $3; exit }')
+            preset=$(find /usr/lib -name gpg-preset-passphrase -type f 2>/dev/null | head -1)
+            printf '%s' "$GPG_PASSPHRASE" | "$preset" --preset "$keygrip"
+            gpg_args+=(--passphrase "$GPG_PASSPHRASE")
+          fi
+
+          for pair in "x86_64:release-artifacts/gob_linux_amd64:x86_64" "aarch64:release-artifacts/gob_linux_arm64:aarch64"; do
+            IFS=: read -r label bin pkgarch <<< "$pair"
+            mkdir -p "$repo/arch/$pkgarch"
+            build_arch_pkg "$label" "$bin" "$pkgarch"
+            pkg="$repo/arch/$pkgarch/gob-${VERSION}-1-${pkgarch}.pkg.tar.zst"
+            gpg "${gpg_args[@]}" --detach-sign --no-armor -o "$pkg.sig" "$pkg"
+          done
+
+          for pkgarch in x86_64 aarch64; do
+            (cd "$repo/arch/$pkgarch" && repo-add --sign --key "$KEY_ID" gob.db.tar.gz gob-*.pkg.tar.zst)
+          done
+
+      - name: Publish public key and pages files
+        run: |
+          set -euo pipefail
+          repo=/tmp/gh-pages
+          gpg --armor --export "$KEY_ID" > "$repo/public.gpg"
+          touch "$repo/.nojekyll"
+          cat > "$repo/index.html" <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>gob packages</title>
+          <h1>gob packages</h1>
+          <p>APT: <code>curl -fsSL https://n-at-han-k.github.io/gob/public.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/gob.gpg && echo "deb [signed-by=/etc/apt/keyrings/gob.gpg arch=amd64,arm64] https://n-at-han-k.github.io/gob/apt stable main" | sudo tee /etc/apt/sources.list.d/gob.list</code></p>
+          <p>RPM: <code>https://n-at-han-k.github.io/gob/rpm/gob.repo</code></p>
+          <p>Arch: <code>[gob]<br>SigLevel = Required DatabaseOptional<br>Server = https://n-at-han-k.github.io/gob/arch/$arch</code></p>
+          <p>GPG key: <a href="public.gpg">public.gpg</a></p>
+          EOF
+
+      - name: Push gh-pages
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd /tmp/gh-pages
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No repo changes to publish"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish packages for v${VERSION}"
+          git push origin HEAD:gh-pages
+
+  update-binary-hashes:
+    name: update nix binary hashes
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-binary-hashes.yml
+    with:
+      version: ${{ needs.release.outputs.version }}

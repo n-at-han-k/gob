@@ -1,0 +1,16 @@
+pkgbase = gob-bin
+	pkgdesc = A Ruby-to-Go transpiler
+	pkgver = 2.0.0
+	pkgrel = 1
+	url = https://github.com/n-at-han-k/gob
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	provides = gob
+	conflicts = gob
+	source_x86_64 = gob-2.0.0-amd64::https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_amd64
+	sha256sums_x86_64 = SKIP
+	source_aarch64 = gob-2.0.0-arm64::https://github.com/n-at-han-k/gob/releases/download/v2.0.0/gob_linux_arm64
+	sha256sums_aarch64 = SKIP
+
+pkgname = gob-bin

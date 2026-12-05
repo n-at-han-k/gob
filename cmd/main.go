@@ -11,6 +11,7 @@ func main() {
 	root := &cobra.Command{
 		Use:           "gob",
 		Short:         "Transpile Gob source to Go",
+		Long:          gobby + "\nTranspile Gob source to Go.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}

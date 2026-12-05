@@ -72,51 +72,10 @@
 
         mrubyNative = buildTask { name = "mruby-native"; task = "native"; };
         mrubyDewasm = buildTask { name = "mruby-dewasm"; task = "dewasm"; };
-
-        gobAssembled = pkgs.stdenv.mkDerivation {
-          pname = "gob-assembled";
-          version = "unstable";
-          src = ../.;
-
-          nativeBuildInputs = [ pkgs.ruby pkgs.rake ];
-
-          buildPhase = ''
-            runHook preBuild
-            export HOME=$TMPDIR
-            mkdir -p mruby/out
-            cp -r ${mrubyDewasm} mruby/out/mruby-dewasm
-            cp -r ${mrubyNative} mruby/out/mruby-native
-            cp -r ${syntaxTreeSrc} mruby/out/syntax-tree-src
-            cp -r ${prettierPrintSrc} mruby/out/prettier-print-src
-            chmod -R u+w mruby/out
-            rake build:gob:assemble
-            runHook postBuild
-          '';
-
-          installPhase = ''
-            runHook preInstall
-            cp -r build/. $out/
-            runHook postInstall
-          '';
-        };
-
-        gob = pkgs.buildGoModule {
-          pname = "gob";
-          version = "unstable";
-          src = gobAssembled;
-
-          vendorHash = "sha256-VWBQ1Zltk2JqcSUEmA1VrwbFRp4GT/U/tUVpRWSIwow=";
-
-          env.CGO_ENABLED = "0";
-
-          subPackages = [ "." ];
-
-          meta.mainProgram = "gob";
-        };
       in
       {
         packages = {
-          inherit dewasm gob;
+          inherit dewasm;
           prism-src = prismSrc;
           mruby-src = mrubySrc;
           go-mruby-pure = goMrubyPure;

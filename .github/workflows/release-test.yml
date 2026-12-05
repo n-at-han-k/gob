@@ -1,0 +1,192 @@
+name: release test
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  deb:
+    name: deb (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Install from apt repo
+        run: |
+          (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
+            && sudo mkdir -p -m 755 /etc/apt/keyrings \
+            && out=$(mktemp) && wget -nv -O$out https://n-at-han-k.github.io/gob/public.gpg \
+            && cat $out | sudo gpg --dearmor -o /etc/apt/keyrings/gob.gpg > /dev/null \
+            && sudo chmod go+r /etc/apt/keyrings/gob.gpg \
+            && sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+            && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/gob.gpg] https://n-at-han-k.github.io/gob/apt stable main" | sudo tee /etc/apt/sources.list.d/gob.list > /dev/null \
+            && sudo apt update \
+            && sudo apt install gob -y
+
+      - name: Verify
+        run: |
+          gob version
+          gob --help
+
+  rpm:
+    name: rpm (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: fedora:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Install from rpm repo
+        run: |
+          curl -fsSL https://n-at-han-k.github.io/gob/rpm/gob.repo -o /etc/yum.repos.d/gob.repo \
+            && dnf install -y gob
+
+      - name: Verify
+        run: |
+          gob version
+          gob --help
+
+  deb-direct:
+    name: deb direct (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Download and install .deb
+        run: |
+          curl -fsSLO "https://github.com/n-at-han-k/gob/releases/latest/download/gob_${{ matrix.arch }}.deb"
+          sudo apt update
+          sudo apt install -y "./gob_${{ matrix.arch }}.deb"
+
+      - name: Verify
+        run: |
+          gob version
+          gob --help
+
+  rpm-direct:
+    name: rpm direct (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: fedora:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Download and install .rpm
+        run: |
+          curl -fsSLO "https://github.com/n-at-han-k/gob/releases/latest/download/gob_${{ matrix.arch }}.rpm"
+          dnf install -y --nogpgcheck "./gob_${{ matrix.arch }}.rpm"
+
+      - name: Verify
+        run: |
+          gob version
+          gob --help
+
+  zypper:
+    name: zypper (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: opensuse/tumbleweed
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Install from zypper repo
+        run: |
+          zypper --non-interactive install -y curl gpg2
+          zypper addrepo https://n-at-han-k.github.io/gob/rpm/gob.repo
+          zypper --gpg-auto-import-keys refresh
+          zypper --non-interactive install -y gob
+
+      - name: Verify
+        run: |
+          gob version
+          gob --help
+
+  arch:
+    name: arch (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+    steps:
+      - name: Install from Arch repo
+        run: |
+          pacman -Sy --noconfirm curl
+          pacman-key --init
+          curl -fsSL https://n-at-han-k.github.io/gob/public.gpg | pacman-key --add -
+          pacman-key --lsign-key 3961C3FFF06B3F67
+          printf '\n[gob]\nSigLevel = Required DatabaseOptional\nServer = https://n-at-han-k.github.io/gob/arch/$arch\n' >> /etc/pacman.conf
+          pacman -Sy --noconfirm gob
+
+      - name: Verify
+        run: |
+          gob version
+          gob --help
+
+  homebrew:
+    name: homebrew (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Set up Homebrew
+        run: |
+          if ! command -v brew >/dev/null 2>&1; then
+            NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+          fi
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          echo "HOMEBREW_NO_AUTO_UPDATE=1" >> "$GITHUB_ENV"
+          brew --version
+
+      - name: Install from Homebrew tap
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew install n-at-han-k/tap/gob
+
+      - name: Verify
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          gob version
+          gob --help

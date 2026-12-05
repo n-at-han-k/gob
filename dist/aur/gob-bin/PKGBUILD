@@ -1,0 +1,22 @@
+# Maintainer: Nathan Kidd <nathankidd@hey.com>
+pkgname=gob-bin
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="A Ruby-to-Go transpiler"
+arch=('x86_64' 'aarch64')
+url="https://github.com/n-at-han-k/gob"
+license=('Apache-2.0')
+provides=('gob')
+conflicts=('gob')
+source_x86_64=("gob-${pkgver}-amd64::https://github.com/n-at-han-k/gob/releases/download/v${pkgver}/gob_linux_amd64")
+source_aarch64=("gob-${pkgver}-arm64::https://github.com/n-at-han-k/gob/releases/download/v${pkgver}/gob_linux_arm64")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  if [ "$CARCH" = "x86_64" ]; then
+    install -Dm755 "$srcdir/gob-${pkgver}-amd64" "$pkgdir/usr/bin/gob"
+  else
+    install -Dm755 "$srcdir/gob-${pkgver}-arm64" "$pkgdir/usr/bin/gob"
+  fi
+}

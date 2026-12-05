@@ -19,5 +19,58 @@
         inputs.flake-parts.flakeModules.partitions
         ./mruby/flake-module.nix
       ];
+
+      perSystem = { pkgs, self', ... }:
+        let
+          version = pkgs.lib.strings.trim (builtins.readFile ./VERSION);
+
+          gobAssembled = pkgs.stdenv.mkDerivation {
+            pname = "gob-assembled";
+            inherit version;
+            src = ./.;
+
+            nativeBuildInputs = [ pkgs.ruby pkgs.rake ];
+
+            buildPhase = ''
+              runHook preBuild
+              export HOME=$TMPDIR
+              mkdir -p mruby/out
+              cp -r ${self'.packages.mruby-dewasm} mruby/out/mruby-dewasm
+              cp -r ${self'.packages.mruby-native} mruby/out/mruby-native
+              cp -r ${self'.packages.syntax-tree-src} mruby/out/syntax-tree-src
+              cp -r ${self'.packages.prettier-print-src} mruby/out/prettier-print-src
+              chmod -R u+w mruby/out
+              rake build:gob:assemble
+              runHook postBuild
+            '';
+
+            installPhase = ''
+              runHook preInstall
+              cp -r build/. $out/
+              runHook postInstall
+            '';
+          };
+
+          gob = pkgs.buildGoModule {
+            pname = "gob";
+            inherit version;
+            src = gobAssembled;
+
+            vendorHash = "sha256-VWBQ1Zltk2JqcSUEmA1VrwbFRp4GT/U/tUVpRWSIwow=";
+
+            env.CGO_ENABLED = "0";
+
+            subPackages = [ "." ];
+
+            meta.mainProgram = "gob";
+          };
+        in
+        {
+          packages = {
+            inherit gob;
+            deb = import ./dist/debian.nix { inherit pkgs gob version; gobSrc = gobAssembled; };
+            rpm = import ./dist/fedora.nix { inherit pkgs gob version; gobSrc = gobAssembled; };
+          };
+        };
     };
 }
