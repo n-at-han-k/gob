@@ -16,6 +16,6 @@ namespace :build do
   desc "Build dewasm'd mruby Go source"
   task :dewasm do
     FileUtils.mkdir_p("out")
-    sh "nix build .#mruby-dewasm -o out/mruby-dewasm"
+    sh "nix build .#mruby-dewasm -o out/mruby-dewasm-go"
   end
 end

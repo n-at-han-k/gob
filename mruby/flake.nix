@@ -13,7 +13,7 @@
       url = "github:dewasm/go-mruby-pure";
       flake = false;
     };
-    dewasm = {
+    dewasm-src = {
       url = "github:dewasm/dewasm/c89662a8904df918477d680903141d5086f0e39c";
       flake = false;
     };
@@ -23,11 +23,20 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, mruby-src, go-mruby-pure, dewasm, prism }:
+  outputs = { self, nixpkgs, flake-utils, mruby-src, go-mruby-pure, dewasm-src, prism }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
         src = ./..;
+
+        dewasm = pkgs.rustPlatform.buildRustPackage {
+          pname = "dewasm";
+          version = "0.1.0";
+          src = dewasm-src;
+          cargoLock.lockFile = "${dewasm}/Cargo.lock";
+          cargoBuildFlags = [ "-p" "dewasm" ];
+          doCheck = false;
+        };
       in
       {
         packages = {
@@ -39,10 +48,15 @@
             inherit pkgs mruby-src go-mruby-pure prism src;
           };
 
-          mruby-dewasm = import ./dewasm.nix {
-            inherit pkgs dewasm;
-            mrubyWasm = self.packages.${system}.mruby-wasm;
-          };
+          mruby-dewasm = pkgs.runCommand "mruby-dewasm" {
+            nativeBuildInputs = [ dewasm pkgs.go ];
+          } /* bash */ ''
+            mkdir -p $out
+            dewasm ${self.packages.${system}.mruby-wasm}/mruby.wasm \
+              --target go --mode library --module-name Mrubyvm \
+              --data-file $out/mruby_gen.dat -o $out/mruby_gen.go
+            gofmt -w $out/mruby_gen.go
+          '';
 
           default = self.packages.${system}.mruby-wasm;
         };
