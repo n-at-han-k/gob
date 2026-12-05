@@ -45,10 +45,22 @@
             x86_64-darwin = { platform = "x86_64-darwin"; sha256 = "15m4rlngxc2ff6pb4b1a11fbvkxl16vn4jgndh4kacng4c2kjw5a"; };
           }.${system};
 
-          gobBootstrap = {
+          gobBootstrapBySystem = {
             x86_64-linux = inputs.gob-bin-x86_64-linux;
             aarch64-linux = inputs.gob-bin-aarch64-linux;
-          }.${system} or (throw "gob: no released bootstrap binary for system ${system} yet");
+          };
+
+          gobBootstrap = gobBootstrapBySystem.${system}
+            or (throw "gob: no released bootstrap binary for system ${system} yet");
+
+          # A `gob` on $PATH for devShell users, so a plain `rake build` has a
+          # bootstrap compiler without needing the gob-lang gem. Omitted on
+          # systems with no released binary yet (darwin).
+          gobBootstrapShellPkgs = pkgs.lib.optional (gobBootstrapBySystem ? ${system}) (
+            pkgs.runCommand "gob-bootstrap" { } ''
+              install -Dm755 ${gobBootstrapBySystem.${system}} $out/bin/gob
+            ''
+          );
 
           gemset = import ./gemset.nix;
 
@@ -141,7 +153,7 @@
               pkgs.gopls
               pkgs.gnupg
               self'.packages.dewasm
-            ];
+            ] ++ gobBootstrapShellPkgs;
 
             shellHook = /* bash */ ''
               export GEM_PATH="${gems}/${pkgs.ruby_4_0.gemPath}"''${GEM_PATH:+:$GEM_PATH}
