@@ -31,7 +31,8 @@ def scan_mruby_gems(root, syntax_tree, prettier_print)
     "#{shims}/gob_entry.rb"
   ]
 
-  gem_mrblib = Dir["/tmp/mruby-prism/mrblib/**/*.rb"].sort
+  out = File.dirname(syntax_tree)
+  gem_mrblib = Dir[File.join(out, "mruby-prism", "mrblib", "**", "*.rb")].sort
 
   files = (bundle_files + gem_mrblib).select { |f| File.file?(f) }
   abort "no source files found for mruby gem scan" if files.empty?
