@@ -19,7 +19,6 @@ For this project the pun is deliberate: a **gobber** is one who *gobs* — takes
 <hr>
 
 ```
-$ gem install gob-lang
 $ gob help
 
 
@@ -47,12 +46,6 @@ Commands:
 <hr>
 
 ## Install
-
-### Ruby gem
-
-```sh
-gem install gob-lang
-```
 
 ### Debian/Ubuntu
 

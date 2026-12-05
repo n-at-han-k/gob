@@ -105,7 +105,7 @@
               export BUNDLE_GEMFILE="$PWD/Gemfile"
               export BUNDLE_FROZEN=false
               export RUBYLIB="$PWD/lib''${RUBYLIB:+:$RUBYLIB}"
-              export PATH="$PWD/exe''${PATH:+:$PATH}"
+              export PATH="$PWD/build:$PWD/exe''${PATH:+:$PATH}"
               export GEM_HOME="$(ruby -e 'print Gem.default_dir')"
               export GEM_PATH="$GEM_HOME"
             '';
