@@ -50,7 +50,7 @@ namespace :test do
   desc "Run the build/gob binary across all test/cases"
   task :binary, [:binary] do |_task, args|
     ENV["GOB_BINARY"] = args[:binary] if args[:binary]
-    ruby "-Ilib", "-Itest", "test/binary_transpile_test.rb"
+    sh "bundle", "exec", "ruby", "-Ilib", "-Itest", "test/binary_transpile_test.rb"
   end
 end
 
