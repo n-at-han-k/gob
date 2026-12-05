@@ -57,6 +57,7 @@ def scan_mruby_gems(root, out)
 
   Dir.children(gems_dir).each do |name|
     next unless name.start_with?("mruby-")
+    next if name.start_with?("mruby-bin-", "mruby-test", "mruby-bintest", "mruby-benchmark", "mruby-dir", "mruby-io", "mruby-socket", "mruby-signal", "mruby-sleep", "mruby-task", "mruby-env", "mruby-errno", "mruby-process", "mruby-warning")
 
     source = Dir["#{gems_dir}/#{name}/**/*.{c,rb}"].map { |f| File.binread(f) }.join
     gems << name if symbols.any? { |sym| source.include?(sym) }
