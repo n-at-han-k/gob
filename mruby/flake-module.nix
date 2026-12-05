@@ -94,6 +94,8 @@
             shellHook = /* bash */ ''
               export BUNDLE_GEMFILE="$PWD/mruby/Gemfile"
               export BUNDLE_FROZEN=false
+              export GEM_HOME="$(ruby -e 'print Gem.default_dir')"
+              export GEM_PATH="$GEM_HOME"
             '';
           };
         };
