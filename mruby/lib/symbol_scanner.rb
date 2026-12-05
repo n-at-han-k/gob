@@ -3,15 +3,37 @@
 
 require "syntax_tree"
 
-def scan_mruby_gems
-  prism_lib = ENV.fetch("PRISM_LIB")
-  root = ENV.fetch("SRC")
-  mruby_src = ENV.fetch("MRUBY_SRC")
+module SymbolScanner
+  module_function
 
-  shims = File.join(root, "mruby", "gob", "shims")
-  lib = File.join(root, "lib")
+  PRISM_ROOT  = File.join(prism_lib, "lib", "prism")
+  SHIMS       = File.join(root, "mruby", "gob", "shims")
+  LIB         = File.join(root, "lib")
+  PRISM_FILES = %w[
+    polyfill/byteindex.rb
+    polyfill/warn.rb
+    polyfill/unpack1.rb
+    node.rb
+    visitor.rb
+    node_ext.rb
+    parse_result/errors.rb
+    parse_result/newlines.rb
+    parse_result.rb
+    serialize.rb
+    dispatcher.rb
+    reflection.rb
+    compiler.rb
+    translation.rb
+    translation/ripper.rb
+    translation/ripper/lexer.rb
+    translation/ripper/shim.rb
+  ]
 
-  bundle_files = [
+  PRISM_LIB    = ENV.fetch("PRISM_LIB")
+  ROOT         = ENV.fetch("SRC")
+  MRUBY_SRC    = ENV.fetch("MRUBY_SRC")
+  GEMS_DIR     = File.join(MRUBY_SRC, "mrbgems")
+  BUNDLE_FILES = [
     "#{shims}/ripper_order.rb",
     "#{lib}/syntax_tree/node.rb",
     "#{lib}/syntax_tree/basic_visitor.rb",
@@ -33,82 +55,49 @@ def scan_mruby_gems
     "#{shims}/gob_entry.rb"
   ]
 
-  prism_root = File.join(prism_lib, "lib", "prism")
-  prism_files = %w[
-    polyfill/byteindex.rb
-    polyfill/warn.rb
-    polyfill/unpack1.rb
-    node.rb
-    visitor.rb
-    node_ext.rb
-    parse_result/errors.rb
-    parse_result/newlines.rb
-    parse_result.rb
-    serialize.rb
-    dispatcher.rb
-    reflection.rb
-    compiler.rb
-    translation.rb
-    translation/ripper.rb
-    translation/ripper/lexer.rb
-    translation/ripper/shim.rb
-  ]
+  FILES = [
+    BUNDLE_FILES,
+    Dir[File.join(root, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")],
+    PRISM_FILES.map{ |rel| File.join(prism_root, rel) },
+  ].sort
 
-  files = bundle_files + Dir[File.join(root, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")].sort
-  prism_files.each { |rel| files << File.join(prism_root, rel) }
+  def scan
+    identifiers = FILES.filter_map do |file|
+      if File.file?(file)
+        node = SyntaxTree.parse(File.read(file))
 
-  nodes = []
-  files.each do |file|
-    if File.file?(file)
-      nodes << SyntaxTree.parse(File.read(file))
+        if node.is_a?(SyntaxTree::Node)
+          case node
+          in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
+            name
+          in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
+            name
+          in SyntaxTree::CallNode[message: { value: name }]
+            name
+          in SyntaxTree::VCall[value: { value: name }]
+            name
+          in SyntaxTree::Command[message: { value: name }]
+            name
+          else
+            nil
+          end
+
+          #nodes.concat(node.child_nodes.compact)
+        end
+      end
+    end.uniq.select { |name| name.match?(/\A[A-Za-z_]/) }
+
+    Dir.children(gems_dir).sort.each do |name|
+      if name.start_with?("mruby-") && File.directory?(File.join(gems_dir, name))
+        paths = Dir[File.join(gems_dir, name, "**/*.{c,h,rb}")].reject { |path| path.include?("/test/") || path.include?("/bintest/") }
+        source = paths.map { |path| File.read(path, mode: "rb") rescue "" }.join("\n")
+
+        unless source.empty?
+          if identifiers.any? { |identifier| source.include?("\"#{identifier}\"") || source.include?(":#{identifier}") }
+            gems << name
+          end
+        end
+      end
     end
   end
-
-  identifiers = []
-  until nodes.empty?
-    node = nodes.shift
-    unless node.is_a?(SyntaxTree::Node)
-      next
-    end
-
-    case node
-    in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
-      identifiers << name
-    in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
-      identifiers << name
-    in SyntaxTree::CallNode[message: { value: name }]
-      identifiers << name
-    in SyntaxTree::VCall[value: { value: name }]
-      identifiers << name
-    in SyntaxTree::Command[message: { value: name }]
-      identifiers << name
-    else
-    end
-
-    nodes.concat(node.child_nodes.compact)
-  end
-
-  identifiers = identifiers.uniq.select { |name| name.match?(/\A[A-Za-z_]/) }
-
-  gems_dir = File.join(mruby_src, "mrbgems")
-  gems = []
-
-  Dir.children(gems_dir).sort.each do |name|
-    unless name.start_with?("mruby-") && File.directory?(File.join(gems_dir, name))
-      next
-    end
-
-    paths = Dir[File.join(gems_dir, name, "**/*.{c,h,rb}")].reject { |path| path.include?("/test/") || path.include?("/bintest/") }
-    source = paths.map { |path| File.read(path, mode: "rb") rescue "" }.join("\n")
-    if source.empty?
-      next
-    end
-
-    if identifiers.any? { |identifier| source.include?("\"#{identifier}\"") || source.include?(":#{identifier}") }
-      gems << name
-    end
-  end
-
-  $stderr.puts "scanned #{files.count { |file| File.file?(file) }} files; located #{gems.size} gems"
-  gems
 end
