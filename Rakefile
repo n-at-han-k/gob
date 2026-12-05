@@ -34,8 +34,8 @@ task :test => ["test:transpilation", "test:syntax", "test:rules", "test:format"]
 BUILD_DIR = "build"
 
 namespace :build do
-  desc "Build gob binary"
-  task :gob do
+  desc "Assemble build/ with everything go build needs, without compiling"
+  task :"gob:assemble" do
     FileUtils.rm_rf(BUILD_DIR)
     FileUtils.mkdir_p(BUILD_DIR)
 
