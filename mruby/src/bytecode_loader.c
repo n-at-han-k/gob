@@ -1,18 +1,9 @@
-
 /*
 ** dm_load_irep - run precompiled bytecode.
 **
-** dm_eval hands source to the compiler, which for a large program is most of
-** the startup: Prism parses it and the codegen compiles it on every run. The
-** bytecode mrbc emits carries none of that cost, so the transpiler ships as
-** an .mrb and arrives here instead.
-**
-** RITE is read in place and the irep it yields outlives this call, so the
-** buffer has to stay mapped for the life of the VM. The host leaks the guest
-** allocation on purpose rather than freeing it on return.
-**
-** Guarded like every other entry point that runs Ruby: a raise inside the
-** loaded program is captured, never unwound through a host frame.
+** RITE is read in place and the irep it yields outlives this call.
+** Buffer has to stay mapped.
+** The host leaks the guest allocation on purpose rather than freeing it on return.
 */
 static mrb_value
 body_load_irep(mrb_state *m, void *ud)
