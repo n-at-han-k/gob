@@ -97,16 +97,20 @@ module SymbolScanner
 
     files = files.uniq
 
-    Dir.glob(File.join(gems_dir, "mruby-*")).sort.each do |dir|
-      if File.directory?(dir)
-        name = File.basename(dir)
-        paths = Dir.glob(File.join(dir, "**/*.{c,h,rb}")).reject { |path| path.include?("/test/") || path.include?("/bintest/") }
-        source = paths.map { |path| File.read(path, mode: "rb") rescue "" }.join("\n")
+    Dir.glob(File.join(gems_dir, "mruby-*/")).sort.each do |dir|
+      name = File.basename(dir)
 
-        unless source.empty?
-          if identifiers.any? { |identifier| source.include?("\"#{identifier}\"") || source.include?(":#{identifier}") }
-            gems << name
-          end
+      source = Dir.glob(File.join(dir, "**/*.{c,h,rb}")).grep_v(%r{/(test|bintest)/}).map do |path|
+        File.binread(path)
+      end.join
+
+      unless source.empty?
+        matched = identifiers.any? do |id|
+          source.include?("\"#{id}\"") || source.include?(":#{id}")
+        end
+
+        if matched
+          gems << name
         end
       end
     end
