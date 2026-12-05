@@ -1,4 +1,15 @@
 {
+  addressable = {
+    dependencies = ["public_suffix"];
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "0qnyv445xndwiks86azzq22pih1b3nlx5q6nbbb1vw5d070bj4sy";
+      type = "gem";
+    };
+    version = "2.10.0";
+  };
   ansi = {
     dependencies = ["logger"];
     groups = ["default"];
@@ -19,6 +30,16 @@
       type = "gem";
     };
     version = "2.4.3";
+  };
+  bigdecimal = {
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "0rng45p4vc3f6nac44cnylwch7rj4zsff3icdz6c7garwpjy3sv1";
+      type = "gem";
+    };
+    version = "4.1.3";
   };
   builder = {
     groups = ["default"];
@@ -92,6 +113,17 @@
     };
     version = "0.4.0";
   };
+  gob-lang = {
+    dependencies = ["ffi" "gem_kit" "rubocop" "syntax_tree" "thor" "thor-completion"];
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "1khh1whazimp3swpr5lbrl1zffg7issq9ljl0h89dv6rmwcpy2gk";
+      type = "gem";
+    };
+    version = "1.6.0";
+  };
   json = {
     groups = ["default" "development"];
     platforms = [];
@@ -101,6 +133,17 @@
       type = "gem";
     };
     version = "3.1.0";
+  };
+  json-schema = {
+    dependencies = ["addressable" "bigdecimal"];
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "1wxxilfijidxfsv51smfbbif3cgf1fardc4z2pyqnd3jsw9n3gy0";
+      type = "gem";
+    };
+    version = "6.2.1";
   };
   language_server-protocol = {
     groups = ["default" "development"];
@@ -204,6 +247,16 @@
       type = "gem";
     };
     version = "1.9.0";
+  };
+  public_suffix = {
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "1fcxszrshl6qw1jgdfk0yf5yrg34ri8gjacznz9ixrshqqbyjp06";
+      type = "gem";
+    };
+    version = "7.1.0";
   };
   racc = {
     groups = ["default" "development"];
@@ -330,6 +383,17 @@
       type = "gem";
     };
     version = "1.5.0";
+  };
+  thor-completion = {
+    dependencies = ["json-schema" "thor"];
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "0dm2z4ci3av1f0zzwv1clyhpps86dbl14mibh0ld96557kik5rmb";
+      type = "gem";
+    };
+    version = "0.0.5";
   };
   tsort = {
     groups = ["default" "development"];

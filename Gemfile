@@ -1,5 +1,6 @@
 source "https://rubygems.org"
 
+gem "gob-lang"
 gem "ffi"
 gem "syntax_tree"
 gem "minitest"
