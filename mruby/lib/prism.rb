@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
-PRISM = ENV.fetch("PRISM_LIB")
-GEM = ENV.fetch("MRUBY_PRISM_GEM")
+PRISM = ARGV.fetch(0)
+GEM = ARGV.fetch(1)
 SRC = File.join(PRISM, "lib", "prism")
 OUT = File.join(GEM, "mrblib")
 
@@ -40,7 +40,6 @@ FILES.each_with_index do |rel, i|
   body = File.binread(File.join(SRC, rel))
 
   File.open(dst, "wb") do |io|
-    io.write("# Prism's #{rel}, compiled into libmruby.a by mrbc.\n")
     body.each_line { |line| io.write(line) unless line =~ SKIP }
   end
 end

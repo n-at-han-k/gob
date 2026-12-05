@@ -7,7 +7,7 @@ MRuby::Build.new do |conf|
 end
 
 MRuby::CrossBuild.new('wasm32-wasi') do |conf|
-  tools = File.join(ENV.fetch('GO_MRUBY_PURE'), 'tools')
+  tools = File.join('@go-mruby-pure@', 'tools')
   conf.cc.command = File.join(tools, 'mruby-cc.sh')
   conf.linker.command = File.join(tools, 'mruby-cc.sh')
   conf.archiver.command = File.join(tools, 'mruby-ar.sh')
@@ -20,13 +20,7 @@ MRuby::CrossBuild.new('wasm32-wasi') do |conf|
   conf.cc.defines << 'MRB_USE_DEBUG_HOOK'
   conf.cc.defines << 'MRC_DEBUG'
 
-  conf.gem ENV.fetch('MRUBY_PRISM_GEM')
-  conf.gem File.join(ENV.fetch('GO_MRUBY_PURE'), 'wasm', 'mruby-wasi-puts')
-end.instance_eval do
-  shim_obj = File.join(build_dir, 'shim.o')
-  file shim_obj => [ENV.fetch('SHIM_SRC'), MRUBY_CONFIG, libmruby_static] do
-    cc.run(shim_obj, ENV.fetch('SHIM_SRC'), %w[MRB_USE_BIGINT],
-           [File.join(build_dir, 'include')])
-  end
-  task :all => shim_obj
+  conf.gem '/tmp/mruby-prism'
+  conf.gem core: 'mruby-bigint'
+  conf.gem File.join('@go-mruby-pure@', 'wasm', 'mruby-wasi-puts')
 end

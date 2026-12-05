@@ -9,5 +9,5 @@ MRuby::Build.new do |conf|
   conf.cc.defines << 'MRB_USE_DEBUG_HOOK'
   conf.cc.defines << 'MRC_DEBUG'
 
-  conf.gem ENV.fetch('MRUBY_PRISM_GEM')
+  conf.gem '/tmp/mruby-prism'
 end

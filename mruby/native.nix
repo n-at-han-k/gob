@@ -9,33 +9,26 @@ pkgs.stdenv.mkDerivation {
 
   dontConfigure = true;
 
-  PRISM = prism;
-  SRC = src;
-
-  buildPhase = /* bash */ ''
+  buildPhase = ''
     runHook preBuild
 
-    # Generate Prism's Ruby library (templates -> lib/prism).
-    cp -r "$PRISM" /tmp/prism-src
+    cp -r ${prism} /tmp/prism-src
     chmod -R u+w /tmp/prism-src
     (cd /tmp/prism-src && ruby templates/template.rb)
 
-    # Build the mruby-prism gem with Prism's Ruby lib compiled in.
-    cp -r "$SRC/mruby/mrbgems/mruby-prism" /tmp/mruby-prism
+    cp -r ${src}/mruby/mrbgems/mruby-prism /tmp/mruby-prism
     chmod -R u+w /tmp/mruby-prism
-    export PRISM_LIB=/tmp/prism-src
-    export MRUBY_PRISM_GEM=/tmp/mruby-prism
-    ruby "$SRC/mruby/lib/prism.rb" 
+    ruby ${src}/mruby/lib/prism.rb /tmp/prism-src /tmp/mruby-prism
 
-    export MRUBY_SRC="$PWD"
-    export MRUBY_CONFIG="$SRC/mruby/build_config/native.rb"
+    export LD="$CC"
+    export MRUBY_CONFIG=${src}/mruby/build_config/native.rb
     export MRUBY_BUILD_DIR="$PWD/build-native"
     rake
 
     runHook postBuild
   '';
 
-  installPhase = /* bash */ ''
+  installPhase = ''
     runHook preInstall
     mkdir -p $out/bin $out/lib $out/include
     cp -r build-native/host/bin/* $out/bin/ 2>/dev/null || true
