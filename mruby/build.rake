@@ -19,12 +19,18 @@ namespace :build do
       FileUtils.chmod_R("u+w", dest)
     end
 
+    def fetched?(dest)
+      Dir.exist?(dest) && !Dir.empty?(dest)
+    end
+
     desc "Fetch and generate Prism's Ruby source"
     task :"prism-src" do
       FileUtils.mkdir_p(OUT)
       dest = File.join(OUT, "prism-src")
-      replace_dir(dest, nix_fetch("github:ruby/prism/v1.9.0"))
-      sh "ruby", "templates/template.rb", chdir: dest
+      unless fetched?(dest)
+        replace_dir(dest, nix_fetch("github:ruby/prism/v1.9.0"))
+        sh "ruby", "templates/template.rb", chdir: dest
+      end
     end
 
     desc "Build the mruby-prism gem"
@@ -38,28 +44,28 @@ namespace :build do
     task :"mruby-src" do
       FileUtils.mkdir_p(OUT)
       dest = File.join(OUT, "mruby-src")
-      replace_dir(dest, nix_fetch("git+https://github.com/mruby/mruby?rev=6973b22885b1d76868832d4a1c83fca5304af3b6&submodules=1"))
+      replace_dir(dest, nix_fetch("git+https://github.com/mruby/mruby?rev=6973b22885b1d76868832d4a1c83fca5304af3b6&submodules=1")) unless fetched?(dest)
     end
 
     desc "Fetch go-mruby-pure"
     task :"go-mruby-pure" do
       FileUtils.mkdir_p(OUT)
       dest = File.join(OUT, "go-mruby-pure")
-      replace_dir(dest, nix_fetch("github:dewasm/go-mruby-pure"))
+      replace_dir(dest, nix_fetch("github:dewasm/go-mruby-pure")) unless fetched?(dest)
     end
 
     desc "Fetch syntax_tree source"
     task :"syntax-tree-src" do
       FileUtils.mkdir_p(OUT)
       dest = File.join(OUT, "syntax-tree-src")
-      replace_dir(dest, nix_fetch("github:ruby-syntax-tree/syntax_tree/v6.3.0"))
+      replace_dir(dest, nix_fetch("github:ruby-syntax-tree/syntax_tree/v6.3.0")) unless fetched?(dest)
     end
 
     desc "Fetch prettier_print source"
     task :"prettier-print-src" do
       FileUtils.mkdir_p(OUT)
       dest = File.join(OUT, "prettier-print-src")
-      replace_dir(dest, nix_fetch("github:ruby-syntax-tree/prettier_print/v1.2.1"))
+      replace_dir(dest, nix_fetch("github:ruby-syntax-tree/prettier_print/v1.2.1")) unless fetched?(dest)
     end
 
     desc "Build native mruby"

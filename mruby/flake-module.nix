@@ -19,6 +19,36 @@
           doCheck = false;
         };
 
+        prismSrc = pkgs.stdenv.mkDerivation {
+          pname = "prism-src";
+          version = "unstable";
+          src = inputs.prism;
+
+          nativeBuildInputs = [ pkgs.ruby ];
+
+          dontConfigure = true;
+          buildPhase = "ruby templates/template.rb";
+          installPhase = ''
+            mkdir -p $out
+            cp -r . $out
+          '';
+        };
+
+        mrubySrc = pkgs.runCommand "mruby-src" { } "cp -r ${inputs.mruby-src} $out";
+        goMrubyPure = pkgs.runCommand "go-mruby-pure" { } "cp -r ${inputs.go-mruby-pure} $out";
+        syntaxTreeSrc = pkgs.runCommand "syntax_tree-src" { } "cp -r ${inputs.syntax_tree} $out";
+        prettierPrintSrc = pkgs.runCommand "prettier_print-src" { } "cp -r ${inputs.prettier_print} $out";
+
+        seed = ''
+          mkdir -p mruby/out
+          cp -r ${prismSrc} mruby/out/prism-src
+          cp -r ${mrubySrc} mruby/out/mruby-src
+          cp -r ${goMrubyPure} mruby/out/go-mruby-pure
+          cp -r ${syntaxTreeSrc} mruby/out/syntax-tree-src
+          cp -r ${prettierPrintSrc} mruby/out/prettier-print-src
+          chmod -R u+w mruby/out
+        '';
+
         buildTask = { name, task ? name }:
           pkgs.stdenv.mkDerivation {
             pname = name;
@@ -30,6 +60,7 @@
             buildPhase = ''
               runHook preBuild
               export HOME=$TMPDIR
+              ${seed}
               rake build:mruby:${task}
               runHook postBuild
             '';
@@ -44,15 +75,15 @@
       {
         packages = {
           inherit dewasm;
-          syntax_tree-src = pkgs.runCommand "syntax_tree-src" { } "cp -r ${inputs.syntax_tree} $out";
-          prettier_print-src = pkgs.runCommand "prettier_print-src" { } "cp -r ${inputs.prettier_print} $out";
+          prism-src = prismSrc;
+          mruby-src = mrubySrc;
+          go-mruby-pure = goMrubyPure;
+          syntax_tree-src = syntaxTreeSrc;
+          prettier_print-src = prettierPrintSrc;
+          syntax-tree-src = syntaxTreeSrc;
+          prettier-print-src = prettierPrintSrc;
 
-          prism-src = buildTask { name = "prism-src"; task = "prism-src"; };
-          mruby-prism = buildTask { name = "mruby-prism"; task = "mruby-prism"; };
-          mruby-src = buildTask { name = "mruby-src"; task = "mruby-src"; };
-          go-mruby-pure = buildTask { name = "go-mruby-pure"; task = "go-mruby-pure"; };
-          syntax-tree-src = buildTask { name = "syntax-tree-src"; task = "syntax-tree-src"; };
-          prettier-print-src = buildTask { name = "prettier-print-src"; task = "prettier-print-src"; };
+          mruby-prism = buildTask { name = "mruby-prism"; };
           mruby-native = buildTask { name = "mruby-native"; task = "native"; };
           mruby-wasm = buildTask { name = "mruby-wasm"; task = "wasm"; };
           mruby-dewasm = buildTask { name = "mruby-dewasm"; task = "dewasm"; };

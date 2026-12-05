@@ -17,6 +17,41 @@
         "type": "github"
       }
     },
+    "go-mruby-pure": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787620403,
+        "narHash": "sha256-9pDR4YX3l+Sja4tS/r9ZtY9+Jr3/8ny4AOSgftd5SZQ=",
+        "owner": "dewasm",
+        "repo": "go-mruby-pure",
+        "rev": "666358b31aaadfb6e52b1aa68ced6a0b31b74c8a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dewasm",
+        "repo": "go-mruby-pure",
+        "type": "github"
+      }
+    },
+    "mruby-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796398638,
+        "narHash": "sha256-/9Y5qnkWABx3+hyGjpAcnMb1YuT8LL0/+41xE17DjpE=",
+        "ref": "refs/heads/master",
+        "rev": "6973b22885b1d76868832d4a1c83fca5304af3b6",
+        "revCount": 21714,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/mruby/mruby"
+      },
+      "original": {
+        "rev": "6973b22885b1d76868832d4a1c83fca5304af3b6",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/mruby/mruby"
+      }
+    },
     "prettier_print": {
       "flake": false,
       "locked": {
@@ -34,10 +69,30 @@
         "type": "github"
       }
     },
+    "prism": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1769545793,
+        "narHash": "sha256-E7U01WEOWqrCucC2WmOIatVl32g+HrkG0MjYFAgR6Mc=",
+        "owner": "ruby",
+        "repo": "prism",
+        "rev": "c0e37816e97e23e92524a4070e1b99a4025bc63f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ruby",
+        "ref": "v1.9.0",
+        "repo": "prism",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "dewasm-src": "dewasm-src",
+        "go-mruby-pure": "go-mruby-pure",
+        "mruby-src": "mruby-src",
         "prettier_print": "prettier_print",
+        "prism": "prism",
         "syntax_tree": "syntax_tree"
       }
     },
