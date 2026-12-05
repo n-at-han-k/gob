@@ -83,11 +83,24 @@
 
             vendorHash = "sha256-VWBQ1Zltk2JqcSUEmA1VrwbFRp4GT/U/tUVpRWSIwow=";
 
+            nativeBuildInputs = [ pkgs.pkg-config ];
+
             env.CGO_ENABLED = "0";
 
-            subPackages = [ "." ];
+            ldflags = [ "-X main.Version=${version}" ];
 
-            meta.mainProgram = "gob";
+            subPackages = [ "./cmd" ];
+
+            postInstall = ''
+              mv $out/bin/cmd $out/bin/gob
+            '';
+
+            meta = with pkgs.lib; {
+              description = "ruby -> go transpiler";
+              homepage = "https://github.com/n-at-han-k/gob";
+              mainProgram = "gob";
+              platforms = systems;
+            };
           };
         in
         {
@@ -104,7 +117,6 @@
               gems
               gems.wrappedRuby
               pkgs.bundix
-              pkgs.rake
               pkgs.bison
               pkgs.zig_0_16
               pkgs.go_latest
