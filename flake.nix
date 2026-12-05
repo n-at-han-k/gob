@@ -74,46 +74,6 @@
             };
         };
 
-        ast-grep = pkgs.runCommand "ast-grep-0.51.3" { } ''
-          install -Dm755 ${pkgs.fetchurl {
-            url = "https://github.com/n-at-han-k/rust-builds/releases/download/ast-grep-v0.51.3/ast-grep";
-            hash = "sha256-PIuXm5sDJQMnTgQ5xqqsa6Kffo9+gcCM6evFcakPViw=";
-          }} $out/bin/ast-grep
-        '';
-
-        # matz/spinel attaches only a source archive to its releases (its
-        # release.yml runs `make dist`), so there is nothing upstream to
-        # fetchurl. Our fork builds the installed prefix per system:
-        # github.com/n-at-han-k/spinel/.github/workflows/binaries.yml
-        spinelVersion = "2026.10.25-8315-gb09015061";
-
-        # Unpacked rather than installed as one file like ast-grep above,
-        # because spinel is a prefix, not a binary: it shells out to `cc` to
-        # link each program it emits, and finds libspinel_rt.a and
-        # include/ruby/ by resolving /proc/self/exe and looking for a sibling
-        # lib/ (exe_dir/resolve_lib_dir in its src/main.c). No prefix is baked
-        # in at compile time, so the tree works from the store, and bin/spinel
-        # is a relative symlink into lib/spinel/ that /proc/self/exe follows
-        # back to the real directory.
-        #
-        # The Linux executables are statically linked, so they need no
-        # patchelf to run here -- the same reason ast-grep's raw install works
-        # (that one is static-pie). The bundled libspinel_rt*.a are ordinary
-        # glibc objects on purpose: the cc in this shell is what links them
-        # into every program spinel compiles, so they have to match its libc,
-        # not the builder's.
-        spinel = pkgs.runCommand "spinel-${spinelVersion}" { } ''
-          mkdir -p $out
-          tar -xJf ${pkgs.fetchurl {
-            url = "https://github.com/n-at-han-k/spinel/releases/download/binaries-${spinelVersion}/spinel-${spinelVersion}-${system}.tar.xz";
-            hash = {
-              x86_64-linux = "sha256-s4CC9U2XND6NJzNoNnHvSaMM7xfRfHULeIiSh6Y3+xw=";
-              aarch64-linux = "sha256-0N1VrwoyVEsRrF3D3lBp1KlZYSZAYKPC5HGmaprkqCI=";
-              aarch64-darwin = "sha256-LPviZrv6NrT7s/oEvIXfQ0j92kJsoV6gZGtWkVs0C1w=";
-              x86_64-darwin = "sha256-XBdcBlIrOYcGKqwTxKtPJi2wqqisBOIRTs9m9p6DKMI=";
-            }.${system};
-          }} -C $out
-        '';
 
         gobVersion =
           builtins.head (builtins.match ''.*VERSION = "([^"]+)".*''
@@ -201,109 +161,8 @@
         # skipped so the patched root is the only one the compiler sees.
         patchedRoots = [ thorSrc regexpParserSrc rubocopSrc ];
 
-        staticLink = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isGnu
-          "--link -static";
-        #
-        # Note `exe/gob`'s own `$LOAD_PATH.unshift` is inert under spinel: it
-        # keeps $LOAD_PATH as a plain Array that resolves nothing. The roots
-        # have to arrive as -I, which is why they are assembled here rather
-        # than exported as RUBYLIB.
-        # STATUS: this does not build yet, and the wall is not a prune away.
-        # After thor, the next refusal is
-        #
-        #   regexp_parser/parser.rb:6: a class or module named Parser under the
-        #   builtin Regexp is not supported beside another definition of
-        #   Parser: spinel cannot keep the two apart
-        #
-        # i.e. Regexp::Parser (regexp_parser) against the parser gem's
-        # top-level Parser. Both arrive via rubocop, and rubocop cannot be
-        # dropped: every rule in lib/gob/validation/rules/ subclasses
-        # RuboCop::Cop::Base, and validation runs on the transpile path
-        # (lib/gob.rb) and on every command (lib/gob/cli/base.rb), not just
-        # `vet`.
-        #
-        # Worth knowing before anyone attacks this: the rules do not use
-        # rubocop's AST at all. Rules::Cop#on_new_investigation parses with
-        # SyntaxTree and walks that, so rubocop is only the harness -- registry,
-        # badge, autocorrect, formatter. Owning that plumbing would take
-        # rubocop, parser, regexp_parser and prism out of the graph in one go.
-        gob = pkgs.stdenv.mkDerivation {
-          pname = "gob";
-          version = gobVersion;
-          src = gobSource;
-
-          # spinel forks the C compiler to link what it emits, and looks it up
-          # as plain `cc` -- which is what stdenv puts on PATH.
-          nativeBuildInputs = [ spinel ];
-
-          # libc.a, for the -static link below. Without it the link stops at
-          # "cannot find -lc: have you installed the static version of the c
-          # library?". glibc-only; a Darwin build has no static libSystem and
-          # needs none, since libSystem sits at a fixed path on every mac.
-          buildInputs = pkgs.lib.optional pkgs.stdenv.hostPlatform.isGnu
-            pkgs.glibc.static;
-
-          buildPhase = ''
-            runHook preBuild
-
-            # Whole-program inference over this dependency graph overflows the
-            # default 16MB stack, and spinel dies on SIGSEGV with no
-            # diagnostic at all -- it looks like a compiler bug rather than a
-            # resource limit, so it is worth being explicit about.
-            #
-            # Darwin refuses `unlimited` outright ("cannot modify limit:
-            # Operation not permitted"), so fall back to the hard limit there,
-            # and never let a refusal fail the build under set -e.
-            ulimit -s unlimited 2>/dev/null \
-              || ulimit -s "$(ulimit -Hs)" 2>/dev/null \
-              || echo "warning: stack limit left at $(ulimit -s)KB"
-            echo "stack limit: $(ulimit -s)KB"
-
-            # Patched roots first, so a patched gem's require_relative chain
-            # stays inside the patched tree. bundler is skipped outright: it is
-            # here only because bundlerEnv includes it, nothing in lib/ or exe/
-            # requires it, and it vendors its own thor with the same defect.
-            roots=(-I lib)
-            for dir in ${pkgs.lib.concatMapStringsSep " " (d: "${d}/lib") patchedRoots}; do
-              roots+=(-I "$dir")
-            done
-            for dir in ${gems}/lib/ruby/gems/*/gems/*/lib; do
-              case "$dir" in
-                */gems/thor-[0-9]*|*/gems/regexp_parser-[0-9]*) continue ;;
-                */gems/rubocop-[0-9]*|*/gems/bundler-[0-9]*) continue ;;
-              esac
-              roots+=(-I "$dir")
-            done
-            echo "spinel: $(( ''${#roots[@]} / 2 )) feature roots, $(cc --version | head -1)"
-
-            # -static is the whole point of the exercise: a gob that runs
-            # without a Ruby, and without this Nix store either. A spinel
-            # program needs only libc and libm, so there is nothing else to
-            # carry. Note a static glibc cannot do getpwnam, so `~` expansion
-            # through the password database is lost (HOME still works).
-            spinel exe/gob "''${roots[@]}" ${staticLink} -o gob
-
-            echo "--- linkage of the result ---"
-            file gob
-
-            runHook postBuild
-          '';
-
-          installPhase = ''
-            runHook preInstall
-            install -Dm755 gob $out/bin/gob
-            runHook postInstall
-          '';
-
-          meta = {
-            description = "gob, compiled ahead of time by spinel (no Ruby runtime)";
-            mainProgram = "gob";
-          };
-        };
-
         # The mruby branch: mruby compiled to wasm, translated to Go, and
-        # gob's transpiler embedded in a static binary. Independent of the
-        # spinel build above.
+        # gob's transpiler embedded in a static binary.
         mrubyBuild = import ./nix/flake-mruby.nix {
           inherit pkgs system;
           inherit (inputs) mruby-src go-mruby-pure dewasm prism syntax_tree prettier_print;
@@ -314,9 +173,6 @@
       {
 
         packages = {
-          inherit gob;
-          default = gob;
-
           # mruby branch outputs.
           inherit (mrubyBuild) bundle bytecode wasm mrubyvm dewasm;
         };
@@ -328,8 +184,6 @@
             gems
             gems.wrappedRuby
 
-            ast-grep
-            spinel
             bundix
             pkgs.go-task
 
