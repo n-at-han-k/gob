@@ -71,7 +71,7 @@ pkgs.stdenv.mkDerivation {
     	rm -rf gob .gopath .gocache debian/gob debian/files debian/substvars
 
     build:
-    	go build -o gob .
+    	go build -ldflags "-X main.Version=${version}" -o gob ./cmd
 
     binary: binary-arch
 

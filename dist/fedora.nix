@@ -64,7 +64,7 @@ pkgs.stdenv.mkDerivation {
     export GOPROXY=off
     export GOSUMDB=off
     export CGO_ENABLED=0
-    go build -o gob .
+    go build -ldflags "-X main.Version=%{version}" -o gob ./cmd
 
     %install
     install -Dm755 gob %{buildroot}%{_bindir}/gob
