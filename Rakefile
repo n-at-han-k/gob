@@ -82,7 +82,7 @@ namespace :build do
 
     sh "mruby/out/mruby-native/bin/mrbc", "-o", "#{BUILD_DIR}/bundle.mrb", bundle_rb
 
-    FileUtils.cp("main.go", "#{BUILD_DIR}/main.go")
+    FileUtils.cp(Dir["cmd/*.go"], BUILD_DIR)
     FileUtils.cp("go.mod", "#{BUILD_DIR}/go.mod")
     FileUtils.cp("go.sum", "#{BUILD_DIR}/go.sum")
   end
@@ -90,7 +90,7 @@ namespace :build do
   desc "Build gob binary"
   task :gob => [:"gob:assemble"] do
     cd BUILD_DIR do
-      sh({ "CGO_ENABLED" => "0" }, "go build -o ./gob ./main.go")
+      sh({ "CGO_ENABLED" => "0" }, "go build -o ./gob .")
     end
   end
 end
