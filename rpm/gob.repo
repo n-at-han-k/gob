@@ -1,0 +1,7 @@
+[gob]
+name=gob
+baseurl=https://n-at-han-k.github.io/gob/rpm/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://n-at-han-k.github.io/gob/public.gpg

@@ -1,0 +1,32 @@
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Sat, 05 Dec 2026 18:07:09 +0000
+Description: gob apt repository
+Label: gob
+Origin: gob
+Suite: stable
+MD5Sum:
+ d9e0321c5f020b939d722ffcc072a1b4              168 Release
+ 9c7292b1c3713239be32a62e121ff2af              508 main/binary-amd64/Packages
+ 1408db06cb04493bcff4c8a589104ddf              393 main/binary-amd64/Packages.gz
+ 0807f6dae1ba4ef488522a8d87565d3e              508 main/binary-arm64/Packages
+ 3acc746f43fd0f298fe6b9e3613b2536              393 main/binary-arm64/Packages.gz
+SHA1:
+ ab82ed6cacfa6d9aefbfd33881d035034206d8e2              168 Release
+ b568e2b1e7222d110a3115cf7501a1d06a881782              508 main/binary-amd64/Packages
+ 3aef4a992c50cfab24f16bbd71e1162d9e1afb22              393 main/binary-amd64/Packages.gz
+ 793d3a766d690482d06011bfb9de0ffe1452b095              508 main/binary-arm64/Packages
+ ab6825b1095417f89d3677074f44c0bfae73e738              393 main/binary-arm64/Packages.gz
+SHA256:
+ 5895357b9e303ea2a5932a8807226b3a32062f9c1f6f7e817b79710ec5ebd2e8              168 Release
+ 4ed4ed7fa32893c5213923c6374c7a0f2021254e6c8f1524fd497371f679a290              508 main/binary-amd64/Packages
+ ce1b3ad0f6a34629fcf2746d8dda868dfb749ef72c03e37fe0c33091cec22d33              393 main/binary-amd64/Packages.gz
+ b60b35ebd564dc2990c4a79799a5cafd968357ba6a0e8a791b779e63a4af6180              508 main/binary-arm64/Packages
+ 66b3ea0f9879cf5da0d30639b090f854567718662b5862aa48096b9d7b9917b5              393 main/binary-arm64/Packages.gz
+SHA512:
+ d572e9030d4deadc16f19157fa19d342347e0b420942e1d3be62b0fd0165b368a0c9615ddab1cb84e072fa3eeace595e09079749d735b98ed5132be24202cd00              168 Release
+ a0797812e756a1a10625ddaa328bc4a2b43a7bfff8b4f75d2c0ed75fb4404c4ef69e12f7125d42907ec024f821de98e4d84cdc00cbbc4c23b589de23b3fe8ebe              508 main/binary-amd64/Packages
+ 57d5e06410b4f022762d126eda16789239e57f3c93d640ab2c7bd4fd30e84c100f4104ee708fabaa26d017aa0c2addf2ca62582bfbe5d455baaf0943043811b4              393 main/binary-amd64/Packages.gz
+ e616cef6183f3ba73df3abe9057c22cd91a30769df9705eba28d093f67055d7717db8841fb1f6962147b6f1e71eddc5da60a4ca2823daa2719dae06e4a1b0c9a              508 main/binary-arm64/Packages
+ 7f0d68cdd20a3e82b9992ec49b44630f9ac2af0953f4aa231aa4ce57acad446b1dc3535bc05731215d9ddebc3fdf57d8089d7eebfc55c27a4cfc90b54711f118              393 main/binary-arm64/Packages.gz

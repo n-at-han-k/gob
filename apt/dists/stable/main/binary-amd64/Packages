@@ -1,0 +1,16 @@
+Package: gob
+Version: 2.0.0
+Architecture: amd64
+Maintainer: Nathan Kidd <nathankidd@hey.com>
+Installed-Size: 26856
+Filename: pool/main/c/gob/gob_2.0.0_amd64.deb
+Size: 11679072
+MD5sum: 881f64e177de91547995c568411b7d82
+SHA1: 5aad285f6f6610b977059d7ecffd9a1a5a1c2b49
+SHA256: 5e2865dd6db3eaf2286ddbb81a7b630acf65748e3ad8dc76f060d619cd9deac8
+Section: devel
+Priority: optional
+Homepage: https://github.com/n-at-han-k/gob
+Description: A Ruby-to-Go transpiler
+ Gob transpiles a Ruby-shaped source language into Go.
+
