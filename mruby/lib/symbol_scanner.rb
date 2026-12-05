@@ -59,33 +59,43 @@ module SymbolScanner
     BUNDLE_FILES,
     Dir[File.join(root, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")],
     PRISM_FILES.map{ |rel| File.join(prism_root, rel) },
-  ].sort
+  ].sort.select {|f| File.file(f) }
+
+  def symbols_for(node)
+    if node.is_a?(SyntaxTree::Node)
+      case node
+      in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
+        name
+      in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
+        name
+      in SyntaxTree::CallNode[message: { value: name }]
+        name
+      in SyntaxTree::VCall[value: { value: name }]
+        name
+      in SyntaxTree::Command[message: { value: name }]
+        name
+      else
+        nil
+      end
+    end
+
+    if name.match?(/\A[A-Za-z_]/)
+      [name, symbols_for(node.child_nodes)]
+    else
+      [symbols_for(node.child_nodes)]
+    end
+  end
 
   def scan
-    identifiers = FILES.filter_map do |file|
-      if File.file?(file)
-        node = SyntaxTree.parse(File.read(file))
-
-        if node.is_a?(SyntaxTree::Node)
-          case node
-          in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
-            name
-          in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
-            name
-          in SyntaxTree::CallNode[message: { value: name }]
-            name
-          in SyntaxTree::VCall[value: { value: name }]
-            name
-          in SyntaxTree::Command[message: { value: name }]
-            name
-          else
-            nil
-          end
-
-          #nodes.concat(node.child_nodes.compact)
+    files = FILES.map do |file|
+      File.read(file).then do |file|
+        SyntaxTree.parse(file).then do |node|
+          symbols_for(node).compact
         end
       end
-    end.uniq.select { |name| name.match?(/\A[A-Za-z_]/) }
+    end
+
+    files = files.uniq
 
     Dir.children(gems_dir).sort.each do |name|
       if name.start_with?("mruby-") && File.directory?(File.join(gems_dir, name))

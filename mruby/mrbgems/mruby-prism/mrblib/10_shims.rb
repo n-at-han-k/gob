@@ -8,20 +8,21 @@ unless defined?(StringIO)
     end
 
     def getbyte
-      byte = @string.getbyte(@pos)
-      @pos += 1
-      byte
+      @string.getbyte(@pos).tap do
+        @pos += 1
+      end
     end
 
     def read(n = nil)
       if n.nil?
-        slice = @string.byteslice(@pos, @string.bytesize - @pos)
-        @pos = @string.bytesize
+        @string.byteslice(@pos, @string.bytesize - @pos).tap do
+          @pos = @string.bytesize
+        end
       else
-        slice = @string.byteslice(@pos, n)
-        @pos += n
+        @string.byteslice(@pos, n).tap do
+          @pos += n
+        end
       end
-      slice
     end
 
     def eof?
@@ -43,8 +44,9 @@ end
 unless Kernel.method_defined?(:warn) || Kernel.private_method_defined?(:warn)
   module Kernel
     def warn(*messages, **)
-      messages.each { |m| puts m }
-      nil
+      messages.each do |m|
+        puts m
+      end
     end
   end
 end
