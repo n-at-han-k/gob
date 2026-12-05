@@ -60,5 +60,19 @@
 
           default = self.packages.${system}.mruby-wasm;
         };
+
+        devShells.default = pkgs.mkShell {
+          nativeBuildInputs = [ pkgs.pkg-config ];
+
+          buildInputs = [
+            pkgs.ruby
+            pkgs.bundix
+          ];
+
+          shellHook = /* bash */ ''
+            export BUNDLE_GEMFILE="$PWD/Gemfile"
+            export BUNDLE_FROZEN=false
+          '';
+        };
       });
 }

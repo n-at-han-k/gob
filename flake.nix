@@ -73,12 +73,8 @@
           buildInputs = [
             pkgs.ruby
             pkgs.bundix
-            pkgs.go-task
             go
             pkgs.gopls
-            pkgs.git
-            pkgs.libyaml
-            pkgs.openssl
           ];
 
           shellHook = /* bash */ ''
