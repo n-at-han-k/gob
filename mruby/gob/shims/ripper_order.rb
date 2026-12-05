@@ -1,34 +1,8 @@
-# Fixes to Prism's Ripper emulation, loaded after it.
-#
-# Real Ripper interleaves two kinds of event: scanner events as the lexer
-# consumes tokens, and parser events as the grammar reduces. A closing token
-# is therefore always scanned *before* the production enclosing it is reduced.
-#
-# Prism's translation walks a finished tree instead, and its
-# `with_string_bounds` emits the closing scanner event after the block that
-# has already emitted the enclosing parser event. For a string it gives
-#
-#   tstring_beg, tstring_content, string_literal, tstring_end
-#
-# where Ripper gives
-#
-#   tstring_beg, tstring_content, tstring_end, string_literal
-#
-# A consumer that only collects events never notices. syntax_tree does more:
-# it keeps its own token list from the scanner events and, in
-# on_string_literal, calls consume_tstring_end, which searches that list for a
-# TStringEnd. Under the order above the token has not arrived yet, so every
-# string literal fails with "Cannot find expected string ending".
-#
-# The wrapper below takes the reduction as a separate lambda so the closing
-# token is scanned between the content and the reduction, as Ripper does.
 module Prism
   module Translation
     class Ripper
       private
 
-      # Mirrors upstream's with_string_bounds, except `finish` runs after the
-      # closing scanner event rather than before it.
         def with_string_bounds_ordered(node, finish)
           assoc = !(opening = node.opening)&.include?(":") && node.closing&.end_with?(":")
           is_heredoc = opening&.start_with?("<<")

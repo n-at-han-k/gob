@@ -1,9 +1,6 @@
-# What syntax_tree.rb would define, minus the autoloads for the parts not
-# carried here (the formatter, YARV, the CLI, the translations).
 module SyntaxTree
   class Error < StandardError; end
 
-  # Per-extension handlers. gob registers itself for ".go" at load time.
   HANDLERS = {}
   HANDLERS.default = SyntaxTree
 
