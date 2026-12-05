@@ -1,6 +1,29 @@
+OS_DEPENDENT_WASM_EXCLUSIONS = %w[
+  mruby-dir mruby-io mruby-socket mruby-signal mruby-sleep mruby-task
+  mruby-env mruby-errno mruby-process mruby-warning
+]
+
+ALREADY_PROVIDED_GEMS = %w[mruby-compiler mruby-prism]
+
+def gem_dependencies(mruby_src, name)
+  path = "#{mruby_src}/mrbgems/#{name}/mrbgem.rake"
+  return [] unless File.file?(path)
+
+  File.read(path).scan(/add_dependency\s*\(?\s*['"]([\w-]+)['"]/).flatten
+end
+
+def depends_on_excluded?(mruby_src, name, excluded, seen = Set.new)
+  return false unless seen.add?(name)
+
+  gem_dependencies(mruby_src, name).any? do |dep|
+    excluded.include?(dep) || depends_on_excluded?(mruby_src, dep, excluded, seen)
+  end
+end
+
 def scan_mruby_gems(root, out)
   $LOAD_PATH.unshift("#{out}/syntax-tree-src/lib", "#{out}/prettier-print-src/lib")
   require_relative "lib/symbol_scanner"
+  require_relative "lib/gem_definitions"
 
   shims = "#{root}/lib/build_shims"
   st = "#{out}/syntax-tree-src/lib/syntax_tree"
@@ -50,18 +73,28 @@ def scan_mruby_gems(root, out)
     "#{prism}/90_prism.rb"
   ]
 
-  symbols = files.flat_map { |f| SymbolScanner.for(f) }.flatten.compact.uniq
-
-  gems_dir = "#{out}/mruby-src/mrbgems"
-  gems = %w[mruby-encoding mruby-bigint]
-
-  Dir.children(gems_dir).each do |name|
-    next unless name.start_with?("mruby-")
-    next if name.start_with?("mruby-bin-", "mruby-test", "mruby-bintest", "mruby-benchmark", "mruby-dir", "mruby-io", "mruby-socket", "mruby-signal", "mruby-sleep", "mruby-task", "mruby-env", "mruby-errno", "mruby-process", "mruby-warning")
-
-    source = Dir["#{gems_dir}/#{name}/**/*.{c,rb}"].map { |f| File.binread(f) }.join
-    gems << name if symbols.any? { |sym| source.include?(sym) }
+  used = Set.new
+  files.each do |f|
+    constants, calls = SymbolScanner.for(f)
+    used.merge(constants)
+    used.merge(calls)
   end
 
-  gems.uniq.sort
+  mruby_src = "#{out}/mruby-src"
+  operators = GemDefinitions.operator_table(mruby_src)
+  used -= GemDefinitions.core(mruby_src, operators)
+
+  gems = Set.new(%w[mruby-bigint])
+
+  Dir.children("#{mruby_src}/mrbgems").each do |name|
+    next unless name.start_with?("mruby-")
+    next if name.start_with?("mruby-bin-", "mruby-test", "mruby-bintest", "mruby-benchmark")
+    next if OS_DEPENDENT_WASM_EXCLUSIONS.include?(name) || ALREADY_PROVIDED_GEMS.include?(name)
+    next if depends_on_excluded?(mruby_src, name, OS_DEPENDENT_WASM_EXCLUSIONS)
+
+    defines = GemDefinitions.for_gem("#{mruby_src}/mrbgems/#{name}", operators)
+    gems << name unless (defines & used).empty?
+  end
+
+  gems.to_a.sort
 end
