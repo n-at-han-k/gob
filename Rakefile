@@ -30,6 +30,14 @@ desc "test"
 task :test => ["test:transpilation", "test:syntax", "test:rules", "test:format"]
 
 namespace :build do
+  desc "Build prism source"
+  task :prism do
+    sh "nix build .#prism-src --out-link /tmp/prism-src-result"
+    rm_rf "mruby/build/prism-src"
+    mkdir_p "mruby/build"
+    cp_r "/tmp/prism-src-result/.", "mruby/build/prism-src"
+  end
+
   namespace :mruby do
     desc "Build native mruby"
     task :native do

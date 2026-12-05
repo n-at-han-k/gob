@@ -1,5 +1,3 @@
-# mruby compiled to wasm32-wasi (zig). The wasm is the portable artifact
-# that gets translated to pure Go by dewasm.
 { pkgs, mruby-src, go-mruby-pure, prism, src }:
 
 pkgs.stdenv.mkDerivation {
@@ -7,10 +5,6 @@ pkgs.stdenv.mkDerivation {
   version = "unstable";
   src = mruby-src;
 
-  # zig 0.16, not the default 0.17: compiling zig's own setjmp/longjmp
-  # runtime (rt.c) with 0.17 leaves __c_longjmp undefined, so every mruby
-  # object that can raise fails to link against the wasm
-  # exception-handling tag. 0.16 defines it.
   nativeBuildInputs = [ pkgs.ruby pkgs.rake pkgs.zig_0_16 ];
 
   dontConfigure = true;
@@ -19,7 +13,7 @@ pkgs.stdenv.mkDerivation {
   PRISM = prism;
   SRC = src;
 
-  buildPhase = ''
+  buildPhase = /* bash */ ''
     runHook preBuild
 
     # Generate Prism's Ruby library (templates -> lib/prism).
@@ -28,14 +22,14 @@ pkgs.stdenv.mkDerivation {
     (cd /tmp/prism-src && ruby templates/template.rb)
 
     # Build the mruby-prism gem with Prism's Ruby lib compiled in.
-    cp -r "$SRC/nix/mruby-wasm/mruby-prism" /tmp/mruby-prism
+    cp -r "$SRC/mruby/mrbgems/mruby-prism" /tmp/mruby-prism
     chmod -R u+w /tmp/mruby-prism
-    ruby "$SRC/nix/mruby-wasm/prism-mrblib.rb" /tmp/prism-src/lib /tmp/mruby-prism
+    ruby "$SRC/mruby/mruby-wasm/prism-mrblib.rb" /tmp/prism-src/lib /tmp/mruby-prism
     export MRUBY_PRISM_GEM=/tmp/mruby-prism
 
     export PRISM_LIB=/tmp/prism-src
     export MRUBY_SRC="$PWD"
-    export MRUBY_CONFIG="$SRC/nix/mruby-wasm/build_config.rb"
+    export MRUBY_CONFIG="$SRC/mruby/build_config/wasm.rb"
 
     # zig insists on a writable cache.
     export ZIG_GLOBAL_CACHE_DIR="$TMPDIR/zig-cache"
@@ -55,7 +49,7 @@ pkgs.stdenv.mkDerivation {
       --replace-fail '#include <mruby/hash.h>' \
         '#include <mruby/hash.h>
 #include <mruby/irep.h>'
-    cat "$SRC/nix/mruby-wasm/shim-irep.c" >> shim.c
+    cat "$SRC/mruby/src/bytecode_loader.c" >> shim.c
     export SHIM_SRC="$PWD/shim.c"
 
     export MRUBY_BUILD_DIR="$PWD/build-wasm"
@@ -77,7 +71,7 @@ pkgs.stdenv.mkDerivation {
     runHook postBuild
   '';
 
-  installPhase = ''
+  installPhase = /* bash */''
     runHook preInstall
     mkdir -p $out/bin
     cp mruby.wasm $out/

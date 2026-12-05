@@ -17,7 +17,7 @@ abort "usage: assemble.rb <deps-dir> <out.rb>" unless ARGV.size == 2
 DEPS, OUT = ARGV
 
 ROOT = File.expand_path("../..", __dir__)
-SHIMS = File.join(ROOT, "nix", "gob", "shims")
+SHIMS = File.join(ROOT, "mruby", "gob", "shims")
 PRISM = File.join(DEPS, "prism", "lib", "prism")
 ST = File.join(DEPS, "syntax_tree", "lib", "syntax_tree")
 PP = File.join(DEPS, "prettier_print", "lib")

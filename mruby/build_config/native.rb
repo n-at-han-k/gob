@@ -1,4 +1,4 @@
-load File.expand_path("../mruby-wasm/scan_mruby_symbols.rb", __dir__)
+load File.expand_path("../lib/symbol_scanner.rb", __dir__)
 
 MRuby::Lockfile.disable
 

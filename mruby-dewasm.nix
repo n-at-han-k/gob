@@ -1,6 +1,6 @@
 # The mruby wasm translated to pure Go by dewasm.
 # Output is a directory containing mruby_gen.go and mruby_gen.dat,
-# output lives in nix/mruby-dewasm/.
+# output lives in mruby/mruby-dewasm/.
 { pkgs, dewasm, mrubyWasm }:
 
 let

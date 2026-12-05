@@ -42,6 +42,14 @@
       in
       {
         packages = {
+          prism-src = pkgs.runCommand "prism-src" { nativeBuildInputs = [ pkgs.ruby ]; } ''
+            cp -r ${prism} src
+            chmod -R u+w src
+            (cd src && ruby templates/template.rb)
+            mkdir -p $out
+            cp -r src/. $out/
+          '';
+
           mruby-native = import ./mruby-native.nix {
             inherit pkgs mruby-src prism src;
           };
@@ -74,14 +82,14 @@
               cp -r /tmp/prism-src /tmp/gob-bundle-deps/prism
               cp -r ${syntax_tree} /tmp/gob-bundle-deps/syntax_tree
               cp -r ${prettier_print} /tmp/gob-bundle-deps/prettier_print
-              ruby ${./nix/gob/assemble.rb} /tmp/gob-bundle-deps /tmp/bundle.rb
+              ruby ${./mruby/gob/assemble.rb} /tmp/gob-bundle-deps /tmp/bundle.rb
 
               # Compile the embedded Ruby source to bytecode for this VM.
-              ${self.packages.${system}.mruby-wasm}/bin/mrbc -o nix/gob/bundle.mrb /tmp/bundle.rb
+              ${self.packages.${system}.mruby-wasm}/bin/mrbc -o mruby/gob/bundle.mrb /tmp/bundle.rb
 
               # Refresh the generated mruby VM (dewasm output).
-              cp ${self.packages.${system}.mruby-dewasm}/mruby_gen.go nix/mruby-dewasm/mruby_gen.go
-              cp ${self.packages.${system}.mruby-dewasm}/mruby_gen.dat nix/mruby-dewasm/mruby_gen.dat
+              cp ${self.packages.${system}.mruby-dewasm}/mruby_gen.go mruby/mruby-dewasm/mruby_gen.go
+              cp ${self.packages.${system}.mruby-dewasm}/mruby_gen.dat mruby/mruby-dewasm/mruby_gen.dat
             '';
 
             ldflags = [ "-s" "-w" ];

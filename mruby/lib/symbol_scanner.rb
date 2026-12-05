@@ -11,7 +11,7 @@ def scan_mruby_gems
   root = ENV.fetch("SRC")
   mruby_src = ENV.fetch("MRUBY_SRC")
 
-  shims = File.join(root, "nix", "gob", "shims")
+  shims = File.join(root, "mruby", "gob", "shims")
   lib = File.join(root, "lib")
 
   bundle_files = [
@@ -36,7 +36,7 @@ def scan_mruby_gems
     "#{shims}/gob_entry.rb"
   ]
 
-  gem_mrblib = Dir[File.join(root, "nix/mruby-wasm/mruby-prism/mrblib/**/*.rb")].sort
+  gem_mrblib = Dir[File.join(root, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")].sort
   prism_root = File.join(prism_lib, "lib", "prism")
   prism_files = %w[
     polyfill/byteindex.rb polyfill/warn.rb polyfill/unpack1.rb
