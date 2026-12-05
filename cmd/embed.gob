@@ -1,6 +1,11 @@
 require "embed", _
 
 module Main
+  # anchor: works around a bootstrap-gob (gob-lang 1.6.0) bug that drops a
+  # go:embed comment leading the first grouped var in a file. Safe to remove
+  # once the bootstrap gob is rebuilt from a gob-lang release with this fixed.
+  var :_, bool
+
   #go:embed bundle.mrb
   var :Bundle, Array[byte]
 

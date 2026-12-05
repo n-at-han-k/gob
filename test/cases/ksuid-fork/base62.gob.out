@@ -5,9 +5,8 @@ import (
 	"errors"
 )
 
-// lexographic ordering (based on Unicode table) is 0-9A-Za-z
-
 const (
+	// lexographic ordering (based on Unicode table) is 0-9A-Za-z
 	base62Characters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 	zeroString       = "000000000000000000000000000"
 	offsetUppercase  = 10

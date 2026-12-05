@@ -2331,7 +2331,7 @@ module Gob
 
                   if acc.last.is_a?(Array) && joinable
                     acc.last << node
-                  elsif node in SyntaxTree::Go::GenDecl[tok: ^tok]
+                  elsif joinable
                     acc << [node]
                   else
                     acc << node
