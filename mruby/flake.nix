@@ -37,6 +37,21 @@
           cargoBuildFlags = [ "-p" "dewasm" ];
           doCheck = false;
         };
+
+        mrubyWasm = import ./wasm.nix {
+          inherit pkgs mruby-src go-mruby-pure prism src;
+        };
+
+        dewasmVm = pkgs.runCommand "dewasm-vm" {
+          nativeBuildInputs = [ dewasm pkgs.go ];
+        } ''
+          export HOME="$TMPDIR"
+          mkdir -p $out
+          dewasm ${mrubyWasm}/mruby.wasm \
+            --target go --mode library --module-name Mrubyvm \
+            --data-file $out/mruby_gen.dat -o $out/mruby_gen.go
+          gofmt -w $out/mruby_gen.go
+        '';
       in
       {
         packages = {
@@ -44,21 +59,15 @@
             inherit pkgs mruby-src prism src;
           };
 
-          mruby-wasm = import ./wasm.nix {
-            inherit pkgs mruby-src go-mruby-pure prism src;
-          };
+          mruby-wasm = mrubyWasm;
 
-          mruby-dewasm = pkgs.runCommand "mruby-dewasm" {
-            nativeBuildInputs = [ dewasm pkgs.go ];
-          } /* bash */ ''
-            mkdir -p $out
-            dewasm ${self.packages.${system}.mruby-wasm}/mruby.wasm \
-              --target go --mode library --module-name Mrubyvm \
-              --data-file $out/mruby_gen.dat -o $out/mruby_gen.go
-            gofmt -w $out/mruby_gen.go
+          mruby-dewasm = pkgs.runCommand "mruby-dewasm" { } ''
+            cp -r ${go-mruby-pure} $out
+            chmod -R u+w $out
+            cp ${dewasmVm}/mruby_gen.go ${dewasmVm}/mruby_gen.dat $out/mrubyvm/
           '';
 
-          default = self.packages.${system}.mruby-wasm;
+          default = self.packages.${system}.mruby-dewasm;
         };
 
         devShells.default = pkgs.mkShell {
