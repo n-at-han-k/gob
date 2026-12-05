@@ -34,6 +34,7 @@ pkgs.stdenv.mkDerivation {
     export MRUBY_PRISM_GEM=/tmp/mruby-prism
 
     export PRISM_LIB=/tmp/prism-src
+    export MRUBY_SRC="$PWD"
     export MRUBY_CONFIG="$SRC/nix/mruby-wasm/build_config.rb"
 
     # zig insists on a writable cache.
