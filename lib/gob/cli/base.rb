@@ -2,7 +2,6 @@
 
 require "thor"
 require "gob"
-require "go_formatter"
 
 module Gob
   class CLI
@@ -40,10 +39,7 @@ module Gob
 
         def transpile_source(source, path)
           Gob::Reporter.step("transpile #{path}")
-          go_source = Gob.transpile_to_go(source, path: path, check: false)
-
-          Gob::Reporter.step("gofmt #{path}")
-          GoFormatter.format(go_source)
+          Gob.transpile_to_go(source, path: path, check: false)
         end
 
         def write_output(output, path)
