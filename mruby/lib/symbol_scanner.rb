@@ -3,27 +3,6 @@
 
 require "syntax_tree"
 
-def referenced_symbols(node, identifiers = [])
-  return identifiers unless node.is_a?(SyntaxTree::Node)
-
-  case node
-  in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
-    identifiers << name
-  in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
-    identifiers << name
-  in SyntaxTree::CallNode[message: { value: name }]
-    identifiers << name
-  in SyntaxTree::VCall[value: { value: name }]
-    identifiers << name
-  in SyntaxTree::Command[message: { value: name }]
-    identifiers << name
-  else
-  end
-
-  node.child_nodes.each { |child| referenced_symbols(child, identifiers) }
-  identifiers
-end
-
 def scan_mruby_gems
   prism_lib = ENV.fetch("PRISM_LIB")
   root = ENV.fetch("SRC")
@@ -78,8 +57,31 @@ def scan_mruby_gems
   files = bundle_files + Dir[File.join(root, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")].sort
   prism_files.each { |rel| files << File.join(prism_root, rel) }
 
+  nodes = []
+  files.each { |file| nodes << SyntaxTree.parse(File.read(file)) if File.file?(file) }
+
   identifiers = []
-  files.each { |file| referenced_symbols(SyntaxTree.parse(File.read(file)), identifiers) if File.file?(file) }
+  until nodes.empty?
+    node = nodes.shift
+    next unless node.is_a?(SyntaxTree::Node)
+
+    case node
+    in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
+      identifiers << name
+    in SyntaxTree::ConstPathRef[constant: SyntaxTree::Const[value: name]]
+      identifiers << name
+    in SyntaxTree::CallNode[message: { value: name }]
+      identifiers << name
+    in SyntaxTree::VCall[value: { value: name }]
+      identifiers << name
+    in SyntaxTree::Command[message: { value: name }]
+      identifiers << name
+    else
+    end
+
+    nodes.concat(node.child_nodes.compact)
+  end
+
   identifiers = identifiers.uniq.select { |name| name.match?(/\A[A-Za-z_]/) }
 
   gems_dir = File.join(mruby_src, "mrbgems")
