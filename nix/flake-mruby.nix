@@ -5,12 +5,6 @@
 { pkgs, system, mruby-src, go-mruby-pure, dewasm, prism, syntax_tree, prettier_print, src }:
 
 let
-  gems = "${src}/nix/gems.rb";
-
-  pipeline = import ./wasm.nix {
-    inherit pkgs mruby-src go-mruby-pure dewasm gems mrbgem;
-  };
-
   # Prism's Ruby API is half generated from templates/, and a checkout carries
   # only the templates. Generating it needs a host ruby and nothing else.
   prismLib = pkgs.runCommand "prism-ruby-lib" { nativeBuildInputs = [ pkgs.ruby ]; } ''
@@ -32,6 +26,21 @@ let
     ruby ${src}/nix/prism-mrblib.rb ${prismLib}/lib $out
   '';
 
+  # Scan the Ruby that actually runs inside the embedded mruby (the
+  # transpiler bundle + Prism's Ruby library) and emit a stripped mruby
+  # gem config. The build uses this generated config instead of a hand-kept
+  # gembox list, so the mruby interpreter is compiled with only the gems
+  # the embedded code needs.
+  gems = pkgs.runCommand "mruby-gems.rb" { nativeBuildInputs = [ pkgs.ruby ]; } ''
+    ruby ${src}/nix/scan_mruby_symbols.rb \
+      --prism-lib ${prismLib} \
+      --emit-gems $out
+  '';
+
+  pipeline = import ./wasm.nix {
+    inherit pkgs mruby-src go-mruby-pure dewasm gems mrbgem;
+  };
+
   deps = pkgs.runCommand "gob-ruby-deps" { } ''
     mkdir -p $out
     cp -r ${prismLib} $out/prism
@@ -48,7 +57,7 @@ let
 
 in
 {
-  inherit bundle deps;
+  inherit bundle deps gems;
   inherit (pipeline) wasm mrubyvm dewasm;
 
   # The bundle compiled to mruby bytecode, which is what the binary embeds.

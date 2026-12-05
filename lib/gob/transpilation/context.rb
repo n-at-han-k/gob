@@ -10,7 +10,13 @@ require_relative "../ruby_parser"
 
 module Gob
   module Transpilation
-    Hoist = Struct.new(:nodes)
+    class Hoist
+      attr_accessor :nodes
+
+      def initialize(nodes = nil)
+        @nodes = nodes
+      end
+    end
 
     class Context
       class << self
