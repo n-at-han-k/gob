@@ -5,29 +5,16 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
 
-    mruby-src = {
-      url = "git+https://github.com/mruby/mruby?rev=6973b22885b1d76868832d4a1c83fca5304af3b6&submodules=1";
-      flake = false;
-    };
-    go-mruby-pure = {
-      url = "github:dewasm/go-mruby-pure";
-      flake = false;
-    };
     dewasm-src = {
       url = "github:dewasm/dewasm/c89662a8904df918477d680903141d5086f0e39c";
       flake = false;
     };
-    prism = {
-      url = "github:ruby/prism/v1.9.0";
-      flake = false;
-    };
   };
 
-  outputs = { self, nixpkgs, flake-utils, mruby-src, go-mruby-pure, dewasm-src, prism }:
+  outputs = { self, nixpkgs, flake-utils, dewasm-src }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        src = ./..;
 
         dewasm = pkgs.rustPlatform.buildRustPackage {
           pname = "dewasm";
@@ -38,40 +25,42 @@
           doCheck = false;
         };
 
-        mrubyWasm = import ./wasm.nix {
-          inherit pkgs mruby-src go-mruby-pure prism src;
-        };
+        buildTask = { name, task ? name }:
+          pkgs.stdenv.mkDerivation {
+            pname = name;
+            version = "unstable";
+            src = ../.;
 
-        dewasmVm = pkgs.runCommand "dewasm-vm" {
-          nativeBuildInputs = [ dewasm pkgs.go ];
-        } ''
-          export HOME="$TMPDIR"
-          mkdir -p $out
-          dewasm ${mrubyWasm}/mruby.wasm \
-            --target go --mode library --module-name Mrubyvm \
-            --data-file $out/mruby_gen.dat -o $out/mruby_gen.go
-          gofmt -w $out/mruby_gen.go
-        '';
+            nativeBuildInputs = [ pkgs.ruby pkgs.rake pkgs.bison pkgs.zig_0_16 pkgs.go dewasm ];
+
+            buildPhase = ''
+              runHook preBuild
+              cd mruby
+              rake build:${task}
+              runHook postBuild
+            '';
+
+            installPhase = ''
+              runHook preInstall
+              cp -r out/${name} $out
+              runHook postInstall
+            '';
+          };
       in
       {
         packages = {
-          mruby-native = import ./native.nix {
-            inherit pkgs mruby-src prism src;
-          };
+          inherit dewasm;
+          "prism-src" = buildTask { name = "prism-src"; };
+          "mruby-prism" = buildTask { name = "mruby-prism"; };
+          "mruby-src" = buildTask { name = "mruby-src"; };
+          "go-mruby-pure" = buildTask { name = "go-mruby-pure"; };
+          "syntax-tree-src" = buildTask { name = "syntax-tree-src"; };
+          "prettier-print-src" = buildTask { name = "prettier-print-src"; };
+          "mruby-native" = buildTask { name = "mruby-native"; task = "native"; };
+          "mruby-wasm" = buildTask { name = "mruby-wasm"; task = "wasm"; };
+          "mruby-dewasm" = buildTask { name = "mruby-dewasm"; task = "dewasm"; };
 
-          mruby-wasm = mrubyWasm;
-
-          mruby-dewasm = pkgs.runCommand "mruby-dewasm" { } ''
-            cp -r ${go-mruby-pure} $out
-            chmod -R u+w $out
-            cp ${dewasmVm}/mruby_gen.go ${dewasmVm}/mruby_gen.dat $out/mrubyvm/
-
-            cp ${./loadirep/host.go} $out/mrubyvm/host.go
-            cp ${./loadirep/loadirep_mrubyvm.go} $out/mrubyvm/loadirep.go
-            cp ${./loadirep/loadirep_mruby.go} $out/loadirep.go
-          '';
-
-          default = self.packages.${system}.mruby-dewasm;
+          default = self.packages.${system}."mruby-dewasm";
         };
 
         devShells.default = pkgs.mkShell {
@@ -79,7 +68,11 @@
 
           buildInputs = [
             pkgs.ruby
-            pkgs.bundix
+            pkgs.rake
+            pkgs.bison
+            pkgs.zig_0_16
+            pkgs.go
+            dewasm
           ];
 
           shellHook = /* bash */ ''
