@@ -31,7 +31,8 @@ module Main
     end
 
     if len(inputs) == 1 && !isTree
-      file = inputs[0].File
+      input = inputs[0]
+      file = input.File
       source, path, err = ReadSource(file)
       if err
         return err
@@ -66,7 +67,7 @@ module Main
 
   def TranspileInputs(paths) # ([]string) -> ([]TranspileInput, bool, error)
     if len(paths) == 0
-      paths = ["."]
+      paths = Array[string].new(".")
     end
     isTree = false
     paths.each do |p|
@@ -80,11 +81,12 @@ module Main
       end
     end
 
-    seen = {} # map[string]bool
-    out = [] # []TranspileInput
+    seen = Hash[string, bool].new
+    out = Array[TranspileInput].new
     paths.each do |p|
       if p == "-"
-        if seen[p]
+        exists = seen[p]
+        if exists
           next
         end
         seen[p] = true
@@ -102,7 +104,8 @@ module Main
           return nil, false, err
         end
         matches.each do |file|
-          if seen[file]
+          exists = seen[file]
+          if exists
             next
           end
           seen[file] = true
@@ -113,7 +116,8 @@ module Main
           out = append(out, TranspileInput.new(File: file, Relative: rel))
         end
       else
-        if seen[p]
+        exists = seen[p]
+        if exists
           next
         end
         seen[p] = true

@@ -23,17 +23,18 @@ module Main
 
   def FilesFrom(paths) # ([]string) -> ([]string, error)
     if len(paths) == 0
-      paths = ["."]
+      paths = Array[string].new(".")
     end
-    seen = {} # map[string]bool
-    out = [] # []string
+    seen = Hash[string, bool].new
+    out = Array[string].new
     paths.each do |p|
       matches, err = ExpandPath(p)
       if err
         return nil, err
       end
       matches.each do |m|
-        if seen[m]
+        exists = seen[m]
+        if exists
           next
         end
         seen[m] = true
@@ -45,18 +46,18 @@ module Main
 
   def ExpandPath(path) # (string) -> ([]string, error)
     if path == "-"
-      return ["-"], nil
+      return Array[string].new("-"), nil
     end
     info, err = os.Stat(path)
     if err
       return nil, err
     end
     if !info.IsDir()
-      return [path], nil
+      return Array[string].new(path), nil
     end
-    matches = [] # []string
+    matches = Array[string].new
     err = filepath.WalkDir(path, lambda { |p, d, walkErr| # (string, os.DirEntry, error) -> error
-      if walkErr
+      if walkErr != nil
         return walkErr
       end
       if !d.IsDir() && strings.HasSuffix(d.Name(), ".gob")

@@ -125,7 +125,7 @@ namespace :build do
 
     sh "mruby/out/mruby-wasm/bin/mrbc", "-o", "#{BUILD_DIR}/bundle.mrb", bundle_rb
 
-    FileUtils.cp(Dir["cmd/*.go"], BUILD_DIR)
+    sh "gob", "transpile", "cmd", "-o", BUILD_DIR
     FileUtils.cp("cmd/gobby.txt", "#{BUILD_DIR}/gobby.txt")
     FileUtils.cp("go.mod", "#{BUILD_DIR}/go.mod")
     FileUtils.cp("go.sum", "#{BUILD_DIR}/go.sum")

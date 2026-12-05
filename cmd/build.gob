@@ -59,7 +59,7 @@ module Main
     if err
       return err
     end
-    defer(os.RemoveAll(tmpDir))
+    defer os.RemoveAll(tmpDir)
 
     mainFile = filepath.Join(tmpDir, "main.go")
     err = os.WriteFile(mainFile, goSource.bytes, 0644)

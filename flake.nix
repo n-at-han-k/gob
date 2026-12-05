@@ -61,7 +61,7 @@
             inherit version;
             src = ./.;
 
-            nativeBuildInputs = [ pkgs.ruby pkgs.rake ];
+            nativeBuildInputs = [ pkgs.rake gems gems.wrappedRuby ];
 
             buildPhase = ''
               runHook preBuild

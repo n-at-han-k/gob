@@ -34,7 +34,7 @@ module Main
     if err
       return err
     end
-    defer(os.RemoveAll(dir))
+    defer os.RemoveAll(dir)
 
     main_file = filepath.Join(dir, "main.go")
     err = os.WriteFile(main_file, go_source.bytes, 0644)
@@ -42,8 +42,9 @@ module Main
       return err
     end
 
-    go_args = ["run", main_file] + program_args
-    c = exec.Command("go", go_args...)
+    go_args = Array[string].new("run", main_file)
+    go_args = append(go_args, *program_args)
+    c = exec.Command("go", *go_args)
     c.Stdin = os.Stdin
     c.Stdout = os.Stdout
     c.Stderr = os.Stderr
