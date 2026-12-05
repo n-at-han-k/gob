@@ -20,17 +20,32 @@
         ./mruby/flake-module.nix
       ];
 
-      perSystem = { pkgs, self', ... }:
+      perSystem = { pkgs, self', system, ... }:
         let
           version = pkgs.lib.strings.trim (builtins.readFile ./VERSION);
 
+          ffiPack = {
+            x86_64-linux = { platform = "x86_64-linux-gnu"; sha256 = "0bbmph141hwnn3m4k8hx8nhy1imfjpz87h595ww4n1xf5r6b2gcx"; };
+            aarch64-linux = { platform = "aarch64-linux-gnu"; sha256 = "1pw0q28nvllqysx7g9gv6vy2gz6csbiwm8rx37hzbn7zj5pz025j"; };
+            aarch64-darwin = { platform = "arm64-darwin"; sha256 = "06q06ylk32yma6ms84sd6cxhlcvp1sbbyal58q51n98r2jpil1qr"; };
+            x86_64-darwin = { platform = "x86_64-darwin"; sha256 = "15m4rlngxc2ff6pb4b1a11fbvkxl16vn4jgndh4kacng4c2kjw5a"; };
+          }.${system};
+
           gemset = import ./gemset.nix;
+
           gems = pkgs.bundlerEnv {
             name = "gob-gems";
-            ruby = pkgs.ruby;
+            ruby = pkgs.ruby_4_0;
             gemfile = ./Gemfile;
             lockfile = ./Gemfile.lock;
-            inherit gemset;
+            groups = [ "default" "development" ];
+            gemset = gemset
+              // pkgs.lib.optionalAttrs (gemset ? ffi) {
+                ffi = gemset.ffi // {
+                  inherit (ffiPack) platform;
+                  source = gemset.ffi.source // { inherit (ffiPack) sha256; };
+                };
+              };
           };
 
           gobAssembled = pkgs.stdenv.mkDerivation {

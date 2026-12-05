@@ -51,6 +51,16 @@
     };
     version = "2.2.3";
   };
+  ffi = {
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "0bbmph141hwnn3m4k8hx8nhy1imfjpz87h595ww4n1xf5r6b2gcx";
+      type = "gem";
+    };
+    version = "1.17.4";
+  };
   gem_kit = {
     groups = ["default" "development"];
     platforms = [];

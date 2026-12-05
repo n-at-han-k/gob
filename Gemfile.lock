@@ -9,6 +9,7 @@ GEM
       prism
       rbs (~> 4.0)
     drb (2.2.3)
+    ffi (1.17.4-x86_64-linux-gnu)
     gem_kit (0.2.0)
     gem_kit-release (0.4.0)
       gem_kit (>= 0.1, < 1.0)
@@ -77,6 +78,7 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
+  ffi
   gem_kit
   gem_kit-release
   minitest

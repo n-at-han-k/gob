@@ -1,5 +1,6 @@
 source "https://rubygems.org"
 
+gem "ffi"
 gem "syntax_tree"
 gem "minitest"
 gem "minitest-reporters"
