@@ -27,12 +27,12 @@ module Main
     end
     seen = Hash[string, bool].new
     out = Array[string].new
-    paths.each do |p|
+    paths.each do |_, p|
       matches, err = ExpandPath(p)
       if err
         return nil, err
       end
-      matches.each do |m|
+      matches.each do |_, m|
         exists = seen[m]
         if exists
           next
@@ -80,6 +80,6 @@ module Main
       _, err = os.Stdout.WriteString(output)
       return err
     end
-    return os.WriteFile(path, output.bytes, 0644)
+    return os.WriteFile(path, Array[byte].(output), 0644)
   end
 end

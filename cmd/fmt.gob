@@ -19,7 +19,7 @@ module Main
       return err
     end
 
-    files.each do |file|
+    files.each do |_, file|
       source, _, err = ReadSource(file)
       if err
         return err
@@ -36,7 +36,7 @@ module Main
       end
 
       if formatted != source
-        err = os.WriteFile(file, formatted.bytes, 0644)
+        err = os.WriteFile(file, Array[byte].(formatted), 0644)
         if err
           return err
         end

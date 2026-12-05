@@ -37,7 +37,7 @@ module Main
     defer os.RemoveAll(dir)
 
     main_file = filepath.Join(dir, "main.go")
-    err = os.WriteFile(main_file, go_source.bytes, 0644)
+    err = os.WriteFile(main_file, Array[byte].(go_source), 0644)
     if err
       return err
     end
@@ -51,7 +51,7 @@ module Main
     c.Env = os.Environ()
     err = c.Run()
     if err
-      exit_err, ok = err.(*exec.ExitError)
+      exit_err, ok = err.(@@exec.ExitError)
       if ok
         os.Exit(exit_err.ExitCode())
       end

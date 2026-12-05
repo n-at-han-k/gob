@@ -19,7 +19,7 @@ module Main
       }
     )
 
-    cmd.Flags().StringVarP(output, "output", "o", "", "Write binary to FILE")
+    cmd.Flags().StringVarP(@output, "output", "o", "", "Write binary to FILE")
     return cmd
   end
 
@@ -62,7 +62,7 @@ module Main
     defer os.RemoveAll(tmpDir)
 
     mainFile = filepath.Join(tmpDir, "main.go")
-    err = os.WriteFile(mainFile, goSource.bytes, 0644)
+    err = os.WriteFile(mainFile, Array[byte].(goSource), 0644)
     if err
       return err
     end
@@ -74,7 +74,7 @@ module Main
     c.Env = os.Environ()
     err = c.Run()
     if err
-      exitErr, ok = err.(*exec.ExitError)
+      exitErr, ok = err.(@@exec.ExitError)
       if ok
         os.Exit(exitErr.ExitCode())
       end

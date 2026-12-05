@@ -8,7 +8,7 @@ module Main
       Use: "completion [bash|zsh|fish]",
       Short: "Generate shell completion script",
       Args: cobra.ExactArgs(1),
-      ValidArgs: ["bash", "zsh", "fish"],
+      ValidArgs: Array[string].new("bash", "zsh", "fish"),
       RunE: lambda { |cmd, args| # (*cobra.Command, []string) -> error
         case args[0]
         when "bash"

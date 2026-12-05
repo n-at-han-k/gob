@@ -18,11 +18,11 @@ module Main
       }
     )
 
-    cmd.Flags().StringVarP(output, "output", "o", "", "Write Go to FILE, or to DIR for a directory of input")
+    cmd.Flags().StringVarP(@output, "output", "o", "", "Write Go to FILE, or to DIR for a directory of input")
     return cmd
   end
 
-  record TranspileInput, file: :string, relative: :string
+  var TranspileInput = Struct.new(File: string, Relative: string)
 
   def RunTranspile(paths, output) # ([]string, string) -> error
     inputs, isTree, err = TranspileInputs(paths)
@@ -44,7 +44,7 @@ module Main
       return WriteOutput(goSource, output)
     end
 
-    inputs.each do |input|
+    inputs.each do |_, input|
       source, path, err = ReadSource(input.File)
       if err
         return err
@@ -70,7 +70,7 @@ module Main
       paths = Array[string].new(".")
     end
     isTree = false
-    paths.each do |p|
+    paths.each do |_, p|
       if p == "-"
         next
       end
@@ -83,7 +83,7 @@ module Main
 
     seen = Hash[string, bool].new
     out = Array[TranspileInput].new
-    paths.each do |p|
+    paths.each do |_, p|
       if p == "-"
         exists = seen[p]
         if exists
@@ -103,7 +103,7 @@ module Main
         if err
           return nil, false, err
         end
-        matches.each do |file|
+        matches.each do |_, file|
           exists = seen[file]
           if exists
             next
@@ -145,7 +145,7 @@ module Main
     if err
       return "", fmt.Errorf("transpile %s: %w", path, err)
     end
-    formatted, err = format.Source(goSource.bytes)
+    formatted, err = format.Source(Array[byte].(goSource))
     if err
       return goSource, nil
     end
