@@ -6,9 +6,9 @@ require "syntax_tree"
 module SymbolScanner
   module_function
 
-  PRISM_ROOT  = File.join(prism_lib, "lib", "prism")
-  SHIMS       = File.join(root, "mruby", "gob", "shims")
-  LIB         = File.join(root, "lib")
+  PRISM_ROOT  = File.join(PRISM_LIB, "lib", "prism")
+  SHIMS       = File.join(ROOT, "mruby", "gob", "shims")
+  LIB         = File.join(ROOT, "lib")
   PRISM_FILES = %w[
     polyfill/byteindex.rb
     polyfill/warn.rb
@@ -57,8 +57,8 @@ module SymbolScanner
 
   FILES = [
     BUNDLE_FILES,
-    Dir[File.join(root, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")],
-    PRISM_FILES.map{ |rel| File.join(prism_root, rel) },
+    Dir[File.join(ROOT, "mruby/mrbgems/mruby-prism/mrblib/**/*.rb")],
+    PRISM_FILES.map{ |rel| File.join(PRISM_ROOT, rel) },
   ].sort.select {|f| File.file(f) }
 
   def symbols_for(node)
@@ -97,9 +97,10 @@ module SymbolScanner
 
     files = files.uniq
 
-    Dir.children(gems_dir).sort.each do |name|
-      if name.start_with?("mruby-") && File.directory?(File.join(gems_dir, name))
-        paths = Dir[File.join(gems_dir, name, "**/*.{c,h,rb}")].reject { |path| path.include?("/test/") || path.include?("/bintest/") }
+    Dir.glob(File.join(gems_dir, "mruby-*")).sort.each do |dir|
+      if File.directory?(dir)
+        name = File.basename(dir)
+        paths = Dir.glob(File.join(dir, "**/*.{c,h,rb}")).reject { |path| path.include?("/test/") || path.include?("/bintest/") }
         source = paths.map { |path| File.read(path, mode: "rb") rescue "" }.join("\n")
 
         unless source.empty?
