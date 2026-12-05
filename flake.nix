@@ -123,7 +123,6 @@
               export BUNDLE_FORCE_RUBY_PLATFORM=false
               export BUNDLE_GEMFILE="$PWD/Gemfile"
               export BUNDLE_FROZEN=false
-              export RUBYLIB="$PWD/lib''${RUBYLIB:+:$RUBYLIB}"
               export PATH="$PWD/build:$PWD/exe''${PATH:+:$PATH}"
             '';
           };
