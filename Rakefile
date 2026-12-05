@@ -124,13 +124,6 @@ namespace :build do
     end
 
     sh "mruby/out/mruby-wasm/bin/mrbc", "-o", "#{BUILD_DIR}/bundle.mrb", bundle_rb
-
-    sh "gob", "transpile", "cmd", "-o", BUILD_DIR
-    FileUtils.cp("cmd/gobby.txt", "#{BUILD_DIR}/gobby.txt")
-    FileUtils.cp("go.mod", "#{BUILD_DIR}/go.mod")
-    FileUtils.cp("go.sum", "#{BUILD_DIR}/go.sum")
-    FileUtils.cp("LICENSE", "#{BUILD_DIR}/LICENSE") if File.exist?("LICENSE")
-    FileUtils.cp("README.md", "#{BUILD_DIR}/README.md") if File.exist?("README.md")
   end
 
   desc "Build gob binary"

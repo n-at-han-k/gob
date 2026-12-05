@@ -55,25 +55,24 @@
             inherit version;
             src = ./.;
 
-            nativeBuildInputs = [ pkgs.rake gems gems.wrappedRuby ];
+            nativeBuildInputs = [ gems gems.wrappedRuby ];
 
             buildPhase = ''
-              runHook preBuild
               export HOME=$TMPDIR
               mkdir -p mruby/out
               cp -r ${self'.packages.mruby-dewasm} mruby/out/mruby-dewasm
               cp -r ${self'.packages.mruby-wasm} mruby/out/mruby-wasm
               cp -r ${self'.packages.syntax-tree-src} mruby/out/syntax-tree-src
               cp -r ${self'.packages.prettier-print-src} mruby/out/prettier-print-src
-              chmod -R u+w mruby/out
               rake build:gob:assemble
-              runHook postBuild
+              gob transpile cmd -o ./build/cmd
+              cp cmd/gobby.txt build/cmd
+              cp go.mod go.sum build/
+              cp LICENSE README.md build/
             '';
 
             installPhase = ''
-              runHook preInstall
-              cp -r build/. $out/
-              runHook postInstall
+              cp -r build/ $out/
             '';
           };
 
