@@ -22,5 +22,6 @@ MRuby::CrossBuild.new('wasm32-wasi') do |conf|
 
   conf.gem '/tmp/mruby-prism'
   conf.gem core: 'mruby-bigint'
+  conf.gem core: 'mruby-regexp'
   conf.gem File.join('@go-mruby-pure@', 'wasm', 'mruby-wasi-puts')
 end

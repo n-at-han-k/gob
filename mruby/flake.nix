@@ -65,6 +65,10 @@
             cp -r ${go-mruby-pure} $out
             chmod -R u+w $out
             cp ${dewasmVm}/mruby_gen.go ${dewasmVm}/mruby_gen.dat $out/mrubyvm/
+
+            cp ${./loadirep/host.go} $out/mrubyvm/host.go
+            cp ${./loadirep/loadirep_mrubyvm.go} $out/mrubyvm/loadirep.go
+            cp ${./loadirep/loadirep_mruby.go} $out/loadirep.go
           '';
 
           default = self.packages.${system}.mruby-dewasm;

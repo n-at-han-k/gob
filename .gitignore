@@ -3,3 +3,4 @@ your-mum-is-a-gangsta-g/**/*
 *.so
 *.gem
 /pkg/
+/build/

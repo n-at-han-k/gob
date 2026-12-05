@@ -1,31 +1,40 @@
-// gob transpiles Ruby to Go.
-//
-// The binary carries its own Ruby: mruby compiled to wasm and translated to
-// Go, with the transpiler embedded as source. Nothing is installed, nothing
-// is linked, and there is no Ruby on the machine.
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"os"
 
-	"github.com/n-at-han-k/gob/cmd"
+	mruby "github.com/dewasm/go-mruby-pure"
 	"github.com/spf13/cobra"
 )
 
-// Set at link time: -ldflags "-X main.Version=..."
-var Version = "dev"
+//go:embed bundle.mrb
+var bundle []byte
 
 func main() {
 	root := &cobra.Command{
-		Use:           "gob",
-		Short:         "gob - a Ruby -> Go transpiler",
-		SilenceUsage:  true,
-		SilenceErrors: true,
+		Use: "gob",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			vm, err := mruby.New()
+			if err != nil {
+				return err
+			}
+			if _, err := vm.LoadIrep(bundle); err != nil {
+				return err
+			}
+			v, err := vm.Eval(`Gob.transpile_to_go("x = 1")`)
+			if err != nil {
+				return err
+			}
+			s, err := v.AsString()
+			if err != nil {
+				return err
+			}
+			fmt.Print(s)
+			return nil
+		},
 	}
-
-	root.AddCommand(cmd.Transpile())
-	root.AddCommand(cmd.Version(Version))
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "gob:", err)
