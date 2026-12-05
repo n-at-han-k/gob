@@ -22,7 +22,6 @@
 
       perSystem = { pkgs, self', system, ... }:
         let
-          version = pkgs.lib.strings.trim (builtins.readFile ./VERSION);
 
           ffiPack = {
             x86_64-linux = { platform = "x86_64-linux-gnu"; sha256 = "0bbmph141hwnn3m4k8hx8nhy1imfjpz87h595ww4n1xf5r6b2gcx"; };
@@ -41,20 +40,15 @@
             gemfile = ./Gemfile;
             lockfile = ./Gemfile.lock;
             groups = [ "default" "development" ];
-            gemset = gemset
-              // pkgs.lib.optionalAttrs (gemset ? ffi) {
-                ffi = gemset.ffi // {
-                  inherit (ffiPack) platform;
-                  source = gemset.ffi.source // { inherit (ffiPack) sha256; };
-                };
-              }
-              // pkgs.lib.optionalAttrs (gemset ? gob-lang) {
-                gob-lang = gemset.gob-lang // {
-                  inherit (gobPack) platform;
-                  source = gemset.gob-lang.source // { inherit (gobPack) sha256; };
-                };
-              };
+            gemset = pkgs.lib.recursiveUpdate gemset {
+              ffi.platform = ffiPack.platform;
+              ffi.source.sha256 = ffiPack.sha256;
+
+              gob-lang.platform = gobPack.platform;
+              gob-lang.source.sha256 = gobPack.sha256;
+            };
           };
+          version = pkgs.lib.strings.trim (builtins.readFile ./VERSION);
 
           gobAssembled = pkgs.stdenv.mkDerivation {
             pname = "gob-assembled";
@@ -120,10 +114,11 @@
             ];
 
             shellHook = /* bash */ ''
+              export GEM_PATH="${gems}/${pkgs.ruby_4_0.gemPath}"''${GEM_PATH:+:$GEM_PATH}
               export BUNDLE_FORCE_RUBY_PLATFORM=false
               export BUNDLE_GEMFILE="$PWD/Gemfile"
               export BUNDLE_FROZEN=false
-              export PATH="$PWD/build:$PWD/exe''${PATH:+:$PATH}"
+              export PATH="$PWD/build:$PATH"
             '';
           };
         };
