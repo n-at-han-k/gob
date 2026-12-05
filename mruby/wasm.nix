@@ -24,10 +24,10 @@ pkgs.stdenv.mkDerivation {
     # Build the mruby-prism gem with Prism's Ruby lib compiled in.
     cp -r "$SRC/mruby/mrbgems/mruby-prism" /tmp/mruby-prism
     chmod -R u+w /tmp/mruby-prism
-    ruby "$SRC/mruby/mruby-wasm/prism-mrblib.rb" /tmp/prism-src/lib /tmp/mruby-prism
-    export MRUBY_PRISM_GEM=/tmp/mruby-prism
-
     export PRISM_LIB=/tmp/prism-src
+    export MRUBY_PRISM_GEM=/tmp/mruby-prism
+    ruby "$SRC/mruby/lib/prism.rb" 
+
     export MRUBY_SRC="$PWD"
     export MRUBY_CONFIG="$SRC/mruby/build_config/wasm.rb"
 

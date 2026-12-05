@@ -1,0 +1,21 @@
+require "fileutils"
+
+namespace :build do
+  desc "Build native mruby"
+  task :native do
+    FileUtils.mkdir_p("out")
+    sh "nix build .#mruby-native -o out/mruby-native"
+  end
+
+  desc "Build mruby wasm"
+  task :wasm do
+    FileUtils.mkdir_p("out")
+    sh "nix build .#mruby-wasm -o out/mruby-wasm"
+  end
+
+  desc "Build dewasm'd mruby Go source"
+  task :dewasm do
+    FileUtils.mkdir_p("out")
+    sh "nix build .#mruby-dewasm -o out/mruby-dewasm"
+  end
+end

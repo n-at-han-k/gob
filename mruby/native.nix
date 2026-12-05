@@ -1,5 +1,3 @@
-# Native (host) mruby build with the same gem set as the embedded VM.
-# Produces mrbc (and the host mruby tools) for the configured gems.
 { pkgs, mruby-src, prism, src }:
 
 pkgs.stdenv.mkDerivation {
@@ -14,7 +12,7 @@ pkgs.stdenv.mkDerivation {
   PRISM = prism;
   SRC = src;
 
-  buildPhase = ''
+  buildPhase = /* bash */ ''
     runHook preBuild
 
     # Generate Prism's Ruby library (templates -> lib/prism).
@@ -25,10 +23,10 @@ pkgs.stdenv.mkDerivation {
     # Build the mruby-prism gem with Prism's Ruby lib compiled in.
     cp -r "$SRC/mruby/mrbgems/mruby-prism" /tmp/mruby-prism
     chmod -R u+w /tmp/mruby-prism
-    ruby "$SRC/mruby/mruby-wasm/prism-mrblib.rb" /tmp/prism-src/lib /tmp/mruby-prism
-    export MRUBY_PRISM_GEM=/tmp/mruby-prism
-
     export PRISM_LIB=/tmp/prism-src
+    export MRUBY_PRISM_GEM=/tmp/mruby-prism
+    ruby "$SRC/mruby/lib/prism.rb" 
+
     export MRUBY_SRC="$PWD"
     export MRUBY_CONFIG="$SRC/mruby/build_config/native.rb"
     export MRUBY_BUILD_DIR="$PWD/build-native"
@@ -37,7 +35,7 @@ pkgs.stdenv.mkDerivation {
     runHook postBuild
   '';
 
-  installPhase = ''
+  installPhase = /* bash */ ''
     runHook preInstall
     mkdir -p $out/bin $out/lib $out/include
     cp -r build-native/host/bin/* $out/bin/ 2>/dev/null || true

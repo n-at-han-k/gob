@@ -8,9 +8,9 @@
 # The names are numbered because an mrbgem compiles mrblib/**/*.rb in sorted
 # order and Prism's files depend on each other: a class body naming a
 # constant needs it defined already.
-abort "usage: prism-mrblib.rb <prism-lib> <gem-dir>" unless ARGV.size == 2
-PRISM, GEM = ARGV
-SRC = File.join(PRISM, "prism")
+PRISM = ENV.fetch("PRISM_LIB")
+GEM = ENV.fetch("MRUBY_PRISM_GEM")
+SRC = File.join(PRISM, "lib", "prism")
 OUT = File.join(GEM, "mrblib")
 
 # In load order. Left out on purpose:

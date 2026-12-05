@@ -5,20 +5,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
 
-    mruby-src = {
-      url = "git+https://github.com/mruby/mruby?rev=6973b22885b1d76868832d4a1c83fca5304af3b6&submodules=1";
-      flake = false;
-    };
-    go-mruby-pure = {
-      url = "github:dewasm/go-mruby-pure";
-      flake = false;
-    };
-    dewasm = {
-      url = "github:dewasm/dewasm/c89662a8904df918477d680903141d5086f0e39c";
-      flake = false;
-    };
-    # Prism as a C parser for mruby, not the gem. Pinned to 1.9.0 because that
-    # is the revision the mruby-prism gem's Prism.dump writes.
+    mruby.url = "path:./mruby";
+
     prism = {
       url = "github:ruby/prism/v1.9.0";
       flake = false;
@@ -33,12 +21,11 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, mruby-src, go-mruby-pure, dewasm, prism, syntax_tree, prettier_print }:
+  outputs = { self, nixpkgs, flake-utils, mruby, prism, syntax_tree, prettier_print }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
         go = pkgs.go_latest;
-        src = ./.;
       in
       {
         packages = {
@@ -50,19 +37,6 @@
             cp -r src/. $out/
           '';
 
-          mruby-native = import ./mruby-native.nix {
-            inherit pkgs mruby-src prism src;
-          };
-
-          mruby-wasm = import ./mruby-wasm.nix {
-            inherit pkgs mruby-src go-mruby-pure prism src;
-          };
-
-          mruby-dewasm = import ./mruby-dewasm.nix {
-            inherit pkgs dewasm;
-            mrubyWasm = self.packages.${system}.mruby-wasm;
-          };
-
           gob-binary = pkgs.buildGoModule {
             pname = "gob";
             version = "dev";
@@ -71,7 +45,7 @@
 
             nativeBuildInputs = [ pkgs.ruby ];
 
-            preBuild = /* bash */ ''
+            preBuild = ''
               # Generate Prism's Ruby library (templates -> lib/prism).
               cp -r ${prism} /tmp/prism-src
               chmod -R u+w /tmp/prism-src
@@ -85,11 +59,11 @@
               ruby ${./mruby/gob/assemble.rb} /tmp/gob-bundle-deps /tmp/bundle.rb
 
               # Compile the embedded Ruby source to bytecode for this VM.
-              ${self.packages.${system}.mruby-wasm}/bin/mrbc -o mruby/gob/bundle.mrb /tmp/bundle.rb
+              ${mruby.packages.${system}.mruby-wasm}/bin/mrbc -o mruby/gob/bundle.mrb /tmp/bundle.rb
 
               # Refresh the generated mruby VM (dewasm output).
-              cp ${self.packages.${system}.mruby-dewasm}/mruby_gen.go mruby/mruby-dewasm/mruby_gen.go
-              cp ${self.packages.${system}.mruby-dewasm}/mruby_gen.dat mruby/mruby-dewasm/mruby_gen.dat
+              cp ${mruby.packages.${system}.mruby-dewasm}/mruby_gen.go mruby/mruby-dewasm/mruby_gen.go
+              cp ${mruby.packages.${system}.mruby-dewasm}/mruby_gen.dat mruby/mruby-dewasm/mruby_gen.dat
             '';
 
             ldflags = [ "-s" "-w" ];

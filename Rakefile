@@ -38,22 +38,6 @@ namespace :build do
     cp_r "/tmp/prism-src-result/.", "mruby/build/prism-src"
   end
 
-  namespace :mruby do
-    desc "Build native mruby"
-    task :native do
-      sh "nix build .#mruby-native"
-    end
-
-    desc "Build mruby wasm"
-    task :wasm do
-      sh "nix build .#mruby-wasm"
-    end
-
-    desc "Build dewasm'd mruby Go source"
-    task :dewasm do
-      sh "nix build .#mruby-dewasm"
-    end
-  end
 
   desc "Build gob binary"
   task :gob do
