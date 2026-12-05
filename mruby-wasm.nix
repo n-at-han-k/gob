@@ -33,45 +33,8 @@ pkgs.stdenv.mkDerivation {
     ruby "$SRC/nix/mruby-wasm/prism-mrblib.rb" /tmp/prism-src/lib /tmp/mruby-prism
     export MRUBY_PRISM_GEM=/tmp/mruby-prism
 
-    # Scan embedded Ruby sources and emit the stripped mruby gem config.
-    ruby "$SRC/nix/mruby-wasm/scan_mruby_symbols.rb" \
-      --prism-lib /tmp/prism-src \
-      --emit-gems /tmp/gems.rb
-    export GEMS=/tmp/gems.rb
-
-    # A host build for mrbc alone, then the cross build.
-    cat > /tmp/wasm_build_config.rb <<RUBY
-    MRuby::Lockfile.disable
-
-    MRuby::Build.new do |conf|
-      conf.toolchain
-      conf.build_mrbc_exec
-      conf.disable_libmruby
-    end
-
-    MRuby::CrossBuild.new('wasm32-wasi') do |conf|
-      tools = File.join(ENV.fetch('GO_MRUBY_PURE'), 'tools')
-      conf.cc.command = File.join(tools, 'mruby-cc.sh')
-      conf.linker.command = File.join(tools, 'mruby-cc.sh')
-      conf.archiver.command = File.join(tools, 'mruby-ar.sh')
-      conf.archiver.archive_options = 'rcs "%{outfile}" %{objs}'
-      conf.exts.executable = '.wasm'
-
-      %w[MRB_INT32 MRB_WORD_BOXING MRB_UTF8_STRING MRB_USE_DEBUG_HOOK]
-        .each { |d| conf.cc.defines << d }
-
-      instance_eval(File.read(ENV.fetch('GEMS')))
-
-      conf.gem File.join(ENV.fetch('GO_MRUBY_PURE'), 'wasm', 'mruby-wasi-puts')
-    end.instance_eval do
-      shim_obj = File.join(build_dir, 'shim.o')
-      file shim_obj => [ENV.fetch('SHIM_SRC'), MRUBY_CONFIG, libmruby_static] do
-        cc.run(shim_obj, ENV.fetch('SHIM_SRC'), %w[MRB_USE_BIGINT],
-               [File.join(build_dir, 'include')])
-      end
-      task :all => shim_obj
-    end
-    RUBY
+    export PRISM_LIB=/tmp/prism-src
+    export MRUBY_CONFIG="$SRC/nix/mruby-wasm/build_config.rb"
 
     # zig insists on a writable cache.
     export ZIG_GLOBAL_CACHE_DIR="$TMPDIR/zig-cache"
@@ -94,7 +57,6 @@ pkgs.stdenv.mkDerivation {
     cat "$SRC/nix/mruby-wasm/shim-irep.c" >> shim.c
     export SHIM_SRC="$PWD/shim.c"
 
-    export MRUBY_CONFIG=/tmp/wasm_build_config.rb
     export MRUBY_BUILD_DIR="$PWD/build-wasm"
     export OPT=-O2
 

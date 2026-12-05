@@ -9,44 +9,22 @@
 # mapped onto mruby's core gems so the build can include only what the
 # transpiler really uses instead of whole gemboxes.
 #
-# Usage:
-#   ruby nix/scan_mruby_symbols.rb [--manifest nix/mruby_gems.json] [--prism-lib PATH] [files...]
-#
-# With no files it scans the bundle sources (nix/assemble.rb's list) plus
-# the mruby-prism gem's own mrblib. Pass --prism-lib to also scan the
-# Prism Ruby library that gets compiled into the gem (the generated
-# lib/prism tree); in the nix build that is the prismLib store path.
-#
-# The manifest it writes is read by nix/gems.rb.
+# Usage (env set by the build):
+#   PRISM_LIB=... GEMS=... ruby scan_mruby_symbols.rb
 
-require "json"
-require "optparse"
 require "set"
 require "prism"
 
-ROOT = File.expand_path("../..", __dir__)
-
-options = {
-  manifest: nil,
-  prism_lib: nil,
-  verbose: false
-}
-
-parser = OptionParser.new do |o|
-  o.on("--manifest PATH", "write the gem manifest JSON here") { |v| options[:manifest] = v }
-  o.on("--emit-gems PATH", "write a mruby build_config gems.rb here") { |v| options[:emit_gems] = v }
-  o.on("--prism-lib PATH", "scan Prism's Ruby library under PATH/lib/prism") { |v| options[:prism_lib] = v }
-  o.on("--verbose", "print every symbol") { options[:verbose] = true }
-  o.on("-h", "--help") { puts o; exit }
-end
-parser.parse!(ARGV)
+def scan_mruby_gems
+  prism_lib = ENV.fetch("PRISM_LIB")
+  root = ENV.fetch("SRC")
 
 # --- source list ---------------------------------------------------------
 # Mirrors nix/assemble.rb (the bundle) plus the mruby-prism gem mrblib.
 # Kept explicit so the scan covers exactly what ends up in the VM.
 
-SHIMS = File.join(ROOT, "nix", "gob", "shims")
-LIB = File.join(ROOT, "lib")
+SHIMS = File.join(root, "nix", "gob", "shims")
+LIB = File.join(root, "lib")
 
 bundle_files = [
   "#{SHIMS}/ripper_order.rb",
@@ -70,11 +48,10 @@ bundle_files = [
   "#{SHIMS}/gob_entry.rb"
 ]
 
-gem_mrblib = Dir[File.join(ROOT, "nix/mruby-prism/mrblib/**/*.rb")].sort
+gem_mrblib = Dir[File.join(root, "nix/mruby-prism/mrblib/**/*.rb")].sort
 
 prism_files = []
-if options[:prism_lib]
-  prism_root = File.join(options[:prism_lib], "lib", "prism")
+prism_root = File.join(prism_lib, "lib", "prism")
   # Same set prism-mrblib.rb copies into the gem.
   %w[
     polyfill/byteindex.rb
@@ -98,23 +75,14 @@ if options[:prism_lib]
     path = File.join(prism_root, rel)
     prism_files << path if File.file?(path)
   end
-end
 
-files = if ARGV.empty?
-  (bundle_files + gem_mrblib + prism_files).select { |f| File.file?(f) }
-else
-  ARGV.flat_map { |a| File.directory?(a) ? Dir[File.join(a, "**/*.rb")].sort : [a] }
-end
+files = (bundle_files + gem_mrblib + prism_files).select { |f| File.file?(f) }
 
 if files.empty?
   warn "no source files found"
   exit 1
 end
 
-unless options[:prism_lib]
-  warn "note: --prism-lib not given; Prism's generated Ruby library was not scanned"
-  warn "      (pass the generated prism source root to include it)"
-end
 
 # --- AST walk ------------------------------------------------------------
 
@@ -145,7 +113,7 @@ end
 
 files.each do |path|
   result = Prism.parse_file(path)
-  walk.call(result.value, path.sub(ROOT + "/", ""))
+  walk.call(result.value, path.sub(root + "/", ""))
 end
 
 # --- gem mapping ---------------------------------------------------------
@@ -275,61 +243,7 @@ baseline = %w[
 # Always include the baseline ext gems: they are small and part of stdlib.
 baseline.each { |g| needs[g] << "baseline stdlib ext" }
 
-# Sort for stable output.
-gems = needs.keys.sort
-manifest = {
-  "scanned_files" => files.map { |f| f.sub(ROOT + "/", "") },
-  "constants" => const_reads.keys.sort,
-  "calls" => call_names.keys.sort,
-  "gems" => gems.map { |g| { "gem" => g, "reasons" => needs[g].to_a.sort } },
-  "gem_list" => gems,
-  "always" => always
-}
-
-$stderr.puts "scanned #{files.size} files"
-$stderr.puts "  constants: #{const_reads.size}"
-$stderr.puts "  call names: #{call_names.size}"
-$stderr.puts "  gems (evidenced + baseline + deps): #{gems.join(', ')}"
-
-if options[:verbose]
-  $stderr.puts "\n-- constants --"
-  const_reads.keys.sort.each { |c| $stderr.puts "  #{c}" }
-  $stderr.puts "\n-- calls --"
-  call_names.keys.sort.each { |c| $stderr.puts "  #{c}" }
-end
-
-json = JSON.pretty_generate(manifest) + "\n"
-if options[:manifest]
-  File.write(options[:manifest], json)
-  $stderr.puts "wrote #{options[:manifest]}"
-end
-
-if options[:emit_gems]
-  # Emit a gems.rb that the mruby build_config instance_evals. This is the
-  # build-system entry point: the nix build generates it from the scan so
-  # mruby is compiled with only the gems the embedded Ruby actually needs.
-  lines = []
-  lines << "# Generated from an AST scan of the embedded Ruby sources."
-  lines << "# Regenerate: ruby nix/scan_mruby_symbols.rb --prism-lib <prism-lib> --emit-gems nix/gems.rb --manifest nix/mruby_gems.json"
-  lines << "#"
-  lines << "# Scanned #{files.size} files; #{needs.size} gems selected (evidenced + baseline + deps)."
-  lines << "conf.cc.defines << 'MRC_DEBUG'"
-  lines << ""
-  lines << "# Gems required by the scanned Ruby (see nix/mruby_gems.json for evidence)."
-  gems.each do |g|
-    next if g == "mruby-encoding" # added explicitly below with its comment
-    lines << "conf.gem core: '#{g}'"
-  end
-  lines << ""
-  lines << "# Encoding is needed because the serializer asks strings for #encoding and"
-  lines << "# #force_encoding, which no gembox carries."
-  lines << "conf.gem core: 'mruby-encoding'"
-  lines << ""
-  lines << "conf.gem ENV.fetch('MRUBY_PRISM_GEM')"
-  File.write(options[:emit_gems], lines.join("\n") + "\n")
-  $stderr.puts "wrote #{options[:emit_gems]}"
-end
-
-if !options[:manifest] && !options[:emit_gems]
-  puts json
+  gems = needs.keys.sort
+  $stderr.puts "scanned #{files.size} files; gems: #{gems.join(', ')}"
+  gems
 end
