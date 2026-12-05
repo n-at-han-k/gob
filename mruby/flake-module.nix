@@ -69,10 +69,40 @@
               runHook postInstall
             '';
           };
+
+        mrubyNative = buildTask { name = "mruby-native"; task = "native"; };
+        mrubyDewasm = buildTask { name = "mruby-dewasm"; task = "dewasm"; };
+
+        gob = pkgs.stdenv.mkDerivation {
+          pname = "gob";
+          version = "unstable";
+          src = ../.;
+
+          nativeBuildInputs = [ pkgs.ruby pkgs.rake pkgs.go ];
+
+          buildPhase = ''
+            runHook preBuild
+            export HOME=$TMPDIR
+            mkdir -p mruby/out
+            cp -r ${mrubyDewasm} mruby/out/mruby-dewasm
+            cp -r ${mrubyNative} mruby/out/mruby-native
+            cp -r ${syntaxTreeSrc} mruby/out/syntax-tree-src
+            cp -r ${prettierPrintSrc} mruby/out/prettier-print-src
+            chmod -R u+w mruby/out
+            rake build:gob
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            cp -r build $out
+            runHook postInstall
+          '';
+        };
       in
       {
         packages = {
-          inherit dewasm;
+          inherit dewasm gob;
           prism-src = prismSrc;
           mruby-src = mrubySrc;
           go-mruby-pure = goMrubyPure;
@@ -82,11 +112,11 @@
           prettier-print-src = prettierPrintSrc;
 
           mruby-prism = buildTask { name = "mruby-prism"; };
-          mruby-native = buildTask { name = "mruby-native"; task = "native"; };
+          mruby-native = mrubyNative;
           mruby-wasm = buildTask { name = "mruby-wasm"; task = "wasm"; };
-          mruby-dewasm = buildTask { name = "mruby-dewasm"; task = "dewasm"; };
+          mruby-dewasm = mrubyDewasm;
 
-          default = buildTask { name = "mruby-dewasm"; task = "dewasm"; };
+          default = mrubyDewasm;
         };
 
         devShells = {

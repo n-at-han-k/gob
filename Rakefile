@@ -41,15 +41,9 @@ namespace :build do
 
     FileUtils.cp_r("mruby/out/mruby-dewasm", "#{BUILD_DIR}/go-mruby-pure")
 
-    deps_dir = "#{BUILD_DIR}/deps"
-    FileUtils.mkdir_p(deps_dir)
-    { "syntax_tree" => "syntax_tree-src", "prettier_print" => "prettier_print-src" }.each do |name, pkg|
-      sh "nix build .##{pkg} -o #{deps_dir}/#{name}"
-    end
-
     shims = "lib/build_shims"
-    st = "#{deps_dir}/syntax_tree/lib/syntax_tree"
-    pp = "#{deps_dir}/prettier_print/lib"
+    st = "mruby/out/syntax-tree-src/lib/syntax_tree"
+    pp = "mruby/out/prettier-print-src/lib"
 
     bundle_files = [
       "#{shims}/ripper_order.rb",
