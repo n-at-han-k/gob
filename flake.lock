@@ -1,5 +1,57 @@
 {
   "nodes": {
+    "dewasm": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787461849,
+        "narHash": "sha256-sUVWrZA5FI2k+ZBsRhOFzs+gfmXXs6VvAlLkJIL1xhA=",
+        "owner": "dewasm",
+        "repo": "dewasm",
+        "rev": "c89662a8904df918477d680903141d5086f0e39c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dewasm",
+        "repo": "dewasm",
+        "rev": "c89662a8904df918477d680903141d5086f0e39c",
+        "type": "github"
+      }
+    },
+    "go-mruby-pure": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787620403,
+        "narHash": "sha256-9pDR4YX3l+Sja4tS/r9ZtY9+Jr3/8ny4AOSgftd5SZQ=",
+        "owner": "dewasm",
+        "repo": "go-mruby-pure",
+        "rev": "666358b31aaadfb6e52b1aa68ced6a0b31b74c8a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dewasm",
+        "repo": "go-mruby-pure",
+        "type": "github"
+      }
+    },
+    "mruby-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796398638,
+        "narHash": "sha256-/9Y5qnkWABx3+hyGjpAcnMb1YuT8LL0/+41xE17DjpE=",
+        "ref": "refs/heads/master",
+        "rev": "6973b22885b1d76868832d4a1c83fca5304af3b6",
+        "revCount": 21714,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/mruby/mruby"
+      },
+      "original": {
+        "rev": "6973b22885b1d76868832d4a1c83fca5304af3b6",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/mruby/mruby"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795234589,
@@ -16,10 +68,65 @@
         "type": "github"
       }
     },
+    "prettier_print": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767701306,
+        "narHash": "sha256-Uaq6kx9sHJo0TyV8iRxz6MmYu7tIObf1SR95+Vw+4Iw=",
+        "owner": "ruby-syntax-tree",
+        "repo": "prettier_print",
+        "rev": "3b7d471b4720cf48c34e401189fb3b47a9b1f6ca",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ruby-syntax-tree",
+        "repo": "prettier_print",
+        "type": "github"
+      }
+    },
+    "prism": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793164540,
+        "narHash": "sha256-XfOZ9drgtzWuC5VBKWnm5zIaiqxflNl5x5fYw8pUkxo=",
+        "owner": "ruby",
+        "repo": "prism",
+        "rev": "ca15cb3d8b30144b8589e053db24c9be5a204fcf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ruby",
+        "ref": "v2.1.0",
+        "repo": "prism",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "dewasm": "dewasm",
+        "go-mruby-pure": "go-mruby-pure",
+        "mruby-src": "mruby-src",
         "nixpkgs": "nixpkgs",
+        "prettier_print": "prettier_print",
+        "prism": "prism",
+        "syntax_tree": "syntax_tree",
         "utils": "utils"
+      }
+    },
+    "syntax_tree": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777826547,
+        "narHash": "sha256-vH1cXTBasHJ2Q9TazFj0jh0olUREQfHV8tB2HmqWbp4=",
+        "owner": "ruby-syntax-tree",
+        "repo": "syntax_tree",
+        "rev": "5931cdfefc769e4f01e3bdb2f194e6fcc35bd223",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ruby-syntax-tree",
+        "repo": "syntax_tree",
+        "type": "github"
       }
     },
     "systems": {

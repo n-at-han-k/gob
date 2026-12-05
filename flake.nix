@@ -4,9 +4,38 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     utils.url = "github:numtide/flake-utils";
+
+    # The mruby branch's build: see nix/flake-mruby.nix. These are only used
+    # by the mruby-* and bundle outputs; the spinel build below ignores them.
+    mruby-src = {
+      url = "git+https://github.com/mruby/mruby?rev=6973b22885b1d76868832d4a1c83fca5304af3b6&submodules=1";
+      flake = false;
+    };
+    go-mruby-pure = {
+      url = "github:dewasm/go-mruby-pure";
+      flake = false;
+    };
+    dewasm = {
+      url = "github:dewasm/dewasm/c89662a8904df918477d680903141d5086f0e39c";
+      flake = false;
+    };
+    # Pinned: the serialized AST format is version locked to what the
+    # mruby-prism gem's Prism.dump writes.
+    prism = {
+      url = "github:ruby/prism/v2.1.0";
+      flake = false;
+    };
+    syntax_tree = {
+      url = "github:ruby-syntax-tree/syntax_tree";
+      flake = false;
+    };
+    prettier_print = {
+      url = "github:ruby-syntax-tree/prettier_print";
+      flake = false;
+    };
   };
 
-  outputs = { self, nixpkgs, utils }:
+  outputs = { self, nixpkgs, utils, ... }@inputs:
     utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
@@ -272,12 +301,24 @@
           };
         };
 
+        # The mruby branch: mruby compiled to wasm, translated to Go, and
+        # gob's transpiler embedded in a static binary. Independent of the
+        # spinel build above.
+        mrubyBuild = import ./nix/flake-mruby.nix {
+          inherit pkgs system;
+          inherit (inputs) mruby-src go-mruby-pure dewasm prism syntax_tree prettier_print;
+          src = ./.;
+        };
+
       in
       {
 
         packages = {
           inherit gob;
           default = gob;
+
+          # mruby branch outputs.
+          inherit (mrubyBuild) bundle bytecode wasm mrubyvm dewasm;
         };
 
         devShells.default = pkgs.mkShell {
