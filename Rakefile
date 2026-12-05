@@ -47,10 +47,24 @@ namespace :test do
     t.warning = false
   end
 
-  desc "Run the build/gob binary across all test/cases"
+  namespace :binary do
+    desc "Run the build/gob binary across test/cases"
+    task :cases, [:binary] do |_task, args|
+      ENV["GOB_BINARY"] = args[:binary] if args[:binary]
+      sh "bundle", "exec", "ruby", "-Ilib", "-Itest", "test/binary_transpile_test.rb"
+    end
+
+    desc "Run the build/gob binary across the syntax suite"
+    task :syntax, [:binary] do |_task, args|
+      ENV["GOB_BINARY"] = args[:binary] if args[:binary]
+      sh "bundle", "exec", "ruby", "-Ilib", "-Itest", "test/binary_syntax_test.rb"
+    end
+  end
+
+  desc "Run the build/gob binary across test/cases and the syntax suite"
   task :binary, [:binary] do |_task, args|
-    ENV["GOB_BINARY"] = args[:binary] if args[:binary]
-    sh "bundle", "exec", "ruby", "-Ilib", "-Itest", "test/binary_transpile_test.rb"
+    Rake::Task["test:binary:cases"].invoke(args[:binary])
+    Rake::Task["test:binary:syntax"].invoke(args[:binary])
   end
 end
 

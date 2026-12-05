@@ -13,8 +13,7 @@ class BinaryTranspileTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
   GOB = ENV.fetch("GOB_BINARY", File.join(ROOT, "build/gob"))
   DEFAULT_PATHS = [
-    File.join(ROOT, "test/cases"),
-    File.join(ROOT, "test/syntax")
+    File.join(ROOT, "test/cases")
   ].freeze
   PATHS = ENV.fetch("GOB_BINARY_CASE_PATHS", DEFAULT_PATHS.join("\n")).lines.map(&:strip).reject(&:empty?).freeze
 
@@ -58,16 +57,15 @@ class BinaryTranspileTest < Minitest::Test
       expected_ast = SyntaxTree::Go.parse(expected_go)
       actual_ast = SyntaxTree::Go.parse(stdout)
 
-      assert(
-        expected_ast === actual_ast,
-        "Binary transpilation mismatch for #{gob.delete_prefix("#{ROOT}/")}\n--- expected\n#{compact_go(expected_go)}\n--- actual\n#{compact_go(stdout)}\n"
+      next if expected_ast === actual_ast
+
+      raise Gob::TranspileMismatch.new(
+        gob_path: gob,
+        expected_path: go,
+        emitted_path: go,
+        expected: expected_go,
+        actual: stdout
       )
     end
   end
-
-  private
-
-    def compact_go(source)
-      source.lines.reject { |line| line.strip.empty? }.join
-    end
 end
