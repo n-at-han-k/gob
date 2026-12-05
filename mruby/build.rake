@@ -1,6 +1,7 @@
 require "fileutils"
 require "json"
 require "shellwords"
+require "tmpdir"
 
 namespace :build do
   namespace :mruby do
@@ -23,13 +24,18 @@ namespace :build do
       Dir.exist?(dest) && !Dir.empty?(dest)
     end
 
-    desc "Fetch and generate Prism's Ruby source"
+    desc "Fetch Prism's Ruby source from the published gem"
     task :"prism-src" do
       FileUtils.mkdir_p(OUT)
       dest = File.join(OUT, "prism-src")
       unless fetched?(dest)
-        replace_dir(dest, nix_fetch("github:ruby/prism/v1.9.0"))
-        sh "ruby", "templates/template.rb", chdir: dest
+        FileUtils.mkdir_p(dest)
+        Dir.mktmpdir do |tmp|
+          gem_file = File.join(tmp, "prism.gem")
+          sh "curl", "-fsSL", "-o", gem_file, "https://rubygems.org/downloads/prism-2.1.0.gem"
+          sh "tar", "xf", gem_file, "data.tar.gz", chdir: tmp
+          sh "tar", "xzf", File.join(tmp, "data.tar.gz"), "-C", dest
+        end
       end
     end
 

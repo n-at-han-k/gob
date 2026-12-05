@@ -17,11 +17,6 @@
       flake = false;
     };
 
-    prism = {
-      url = "github:ruby/prism/v1.9.0";
-      flake = false;
-    };
-
     mruby-src = {
       url = "git+https://github.com/mruby/mruby?rev=6973b22885b1d76868832d4a1c83fca5304af3b6&submodules=1";
       flake = false;

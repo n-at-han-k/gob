@@ -69,30 +69,12 @@
         "type": "github"
       }
     },
-    "prism": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1769545793,
-        "narHash": "sha256-E7U01WEOWqrCucC2WmOIatVl32g+HrkG0MjYFAgR6Mc=",
-        "owner": "ruby",
-        "repo": "prism",
-        "rev": "c0e37816e97e23e92524a4070e1b99a4025bc63f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ruby",
-        "ref": "v1.9.0",
-        "repo": "prism",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "dewasm-src": "dewasm-src",
         "go-mruby-pure": "go-mruby-pure",
         "mruby-src": "mruby-src",
         "prettier_print": "prettier_print",
-        "prism": "prism",
         "syntax_tree": "syntax_tree"
       }
     },

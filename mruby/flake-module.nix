@@ -19,20 +19,16 @@
           doCheck = false;
         };
 
-        prismSrc = pkgs.stdenv.mkDerivation {
-          pname = "prism-src";
-          version = "unstable";
-          src = inputs.prism;
-
-          nativeBuildInputs = [ pkgs.ruby ];
-
-          dontConfigure = true;
-          buildPhase = "ruby templates/template.rb";
-          installPhase = ''
-            mkdir -p $out
-            cp -r . $out
-          '';
+        prismGem = pkgs.fetchurl {
+          url = "https://rubygems.org/downloads/prism-2.1.0.gem";
+          sha256 = "1wq1fqa52h90hynqcbwf35iydnv4fl03y4pvj0rii4qfx9npq2hw";
         };
+
+        prismSrc = pkgs.runCommand "prism-src" { nativeBuildInputs = [ pkgs.gnutar pkgs.gzip ]; } ''
+          mkdir -p $out
+          tar xf ${prismGem} data.tar.gz
+          tar xzf data.tar.gz -C $out
+        '';
 
         mrubySrc = pkgs.runCommand "mruby-src" { } "cp -r ${inputs.mruby-src} $out";
         goMrubyPure = pkgs.runCommand "go-mruby-pure" { } "cp -r ${inputs.go-mruby-pure} $out";
