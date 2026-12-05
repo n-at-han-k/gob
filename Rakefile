@@ -85,9 +85,12 @@ namespace :build do
     FileUtils.cp("main.go", "#{BUILD_DIR}/main.go")
     FileUtils.cp("go.mod", "#{BUILD_DIR}/go.mod")
     FileUtils.cp("go.sum", "#{BUILD_DIR}/go.sum")
+  end
 
+  desc "Build gob binary"
+  task :gob => [:"gob:assemble"] do
     cd BUILD_DIR do
-      sh({ "CGO_ENABLED" => "0" }, "go build -o gob .")
+      sh({ "CGO_ENABLED" => "0" }, "go build -o ./gob ./main.go")
     end
   end
 end
