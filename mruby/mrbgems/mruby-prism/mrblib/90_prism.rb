@@ -4,10 +4,13 @@ module Prism
 
     # Depth-first over self and every descendant.
     def each(&block)
-      return to_enum(:each) unless block
-      yield self
-      child_nodes.each { |child| child.each(&block) }
-      self
+      if block
+        yield self
+        child_nodes.each { |child| child.each(&block) }
+        self
+      else
+        to_enum(:each)
+      end
     end
 
     def end_offset = start_offset + length
@@ -20,7 +23,9 @@ module Prism
 
     # Raises unless the parse was clean, the way a parser front end wants it.
     def value!
-      raise SyntaxError, errors.join("\n") unless success?
+      unless success?
+        raise SyntaxError, errors.join("\n")
+      end
       value
     end
   end

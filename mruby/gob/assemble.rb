@@ -13,7 +13,9 @@
 # <deps-dir> holds prism, syntax_tree and prettier_print checkouts; the flake
 # passes the store paths. gob's own lib/ is read from this repo, so the
 # transpiler in the binary is always the one in the tree.
-abort "usage: assemble.rb <deps-dir> <out.rb>" unless ARGV.size == 2
+unless ARGV.size == 2
+  abort "usage: assemble.rb <deps-dir> <out.rb>"
+end
 DEPS, OUT = ARGV
 
 ROOT = File.expand_path("../..", __dir__)

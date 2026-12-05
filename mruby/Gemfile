@@ -2,3 +2,7 @@ source "https://rubygems.org"
 
 gem "syntax_tree"
 gem "rake"
+gem "decode"
+gem "rubocop"
+gem "rubocop-nathank"
+gem "rubocop-disable_syntax"

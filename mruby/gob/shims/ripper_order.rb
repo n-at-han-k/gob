@@ -29,44 +29,44 @@ module Prism
 
       # Mirrors upstream's with_string_bounds, except `finish` runs after the
       # closing scanner event rather than before it.
-      def with_string_bounds_ordered(node, finish)
-        assoc = !(opening = node.opening)&.include?(":") && node.closing&.end_with?(":")
-        is_heredoc = opening&.start_with?("<<")
+        def with_string_bounds_ordered(node, finish)
+          assoc = !(opening = node.opening)&.include?(":") && node.closing&.end_with?(":")
+          is_heredoc = opening&.start_with?("<<")
 
-        if is_heredoc
-          bounds(node.opening_loc)
-          on_heredoc_beg(node.opening)
-        elsif opening&.start_with?(":", "%s")
-          bounds(node.opening_loc)
-          on_symbeg(node.opening)
-        elsif opening&.start_with?("`", "%x")
-          bounds(node.opening_loc)
-          on_backtick(node.opening)
-        elsif opening && !opening.start_with?("?")
-          bounds(node.opening_loc)
-          on_tstring_beg(opening)
-        end
-
-        parts = yield
-
-        if assoc
-          if node.closing != ":"
-            bounds(node.closing_loc)
-            on_label_end(node.closing)
+          if is_heredoc
+            bounds(node.opening_loc)
+            on_heredoc_beg(node.opening)
+          elsif opening&.start_with?(":", "%s")
+            bounds(node.opening_loc)
+            on_symbeg(node.opening)
+          elsif opening&.start_with?("`", "%x")
+            bounds(node.opening_loc)
+            on_backtick(node.opening)
+          elsif opening && !opening.start_with?("?")
+            bounds(node.opening_loc)
+            on_tstring_beg(opening)
           end
-          return finish.call(parts)
-        end
 
-        if is_heredoc
-          bounds(node.closing_loc)
-          on_heredoc_end(node.closing)
-        elsif node.closing_loc
-          bounds(node.closing_loc)
-          on_tstring_end(node.closing)
-        end
+          parts = yield
 
-        finish.call(parts)
-      end
+          if assoc
+            if node.closing != ":"
+              bounds(node.closing_loc)
+              on_label_end(node.closing)
+            end
+            return finish.call(parts)
+          end
+
+          if is_heredoc
+            bounds(node.closing_loc)
+            on_heredoc_end(node.closing)
+          elsif node.closing_loc
+            bounds(node.closing_loc)
+            on_tstring_end(node.closing)
+          end
+
+          finish.call(parts)
+        end
 
       public
 
@@ -232,7 +232,9 @@ module Prism
             bounds(node.content_loc)
             content = on_string_content
             value = node.content
-            content = on_string_add(content, on_tstring_content(value)) unless value.empty?
+            unless value.empty?
+              content = on_string_add(content, on_tstring_content(value))
+            end
             content
           end
         end

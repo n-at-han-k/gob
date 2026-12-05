@@ -32,10 +32,16 @@ def wasm_gems(evidenced_gems)
     changed = false
     needs.to_a.each do |name|
       gemspec = File.join(gems_dir, name, 'mrbgem.rake')
-      next unless File.file?(gemspec)
+      unless File.file?(gemspec)
+        next
+      end
       File.read(gemspec, mode: 'rb').scan(/add_dependency\(['"]([^'"]+)['"]/).flatten.each do |dep|
-        next if needs.include?(dep)
-        next unless File.directory?(File.join(gems_dir, dep))
+        if needs.include?(dep)
+          next
+        end
+        unless File.directory?(File.join(gems_dir, dep))
+          next
+        end
         needs << dep
         changed = true
       end

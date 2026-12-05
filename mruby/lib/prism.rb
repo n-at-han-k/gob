@@ -49,7 +49,9 @@ FILES = %w[
 SKIP = /\A\s*(require|require_relative)\s|\A\s*autoload\s|\A\s*private_constant/
 
 missing = FILES.reject { |f| File.file?(File.join(SRC, f)) }
-abort "missing from prism: #{missing.join(', ')}" unless missing.empty?
+unless missing.empty?
+  abort "missing from prism: #{missing.join(', ')}"
+end
 
 require "fileutils"
 FileUtils.mkdir_p(OUT)

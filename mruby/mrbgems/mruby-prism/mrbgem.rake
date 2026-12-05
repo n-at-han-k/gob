@@ -14,7 +14,9 @@ MRuby::Gem::Specification.new('mruby-prism') do |spec|
   # Matches how mruby-compiler builds Prism, so the headers describe the
   # objects that are actually linked in.
   spec.cc.defines << 'PRISM_XALLOCATOR'
-  spec.cc.defines += %w[PRISM_BUILD_MINIMAL] unless spec.cc.defines.include?('MRC_DEBUG')
+  unless spec.cc.defines.include?('MRC_DEBUG')
+    spec.cc.defines += %w[PRISM_BUILD_MINIMAL]
+  end
 
   spec.add_dependency('mruby-compiler', core: 'mruby-compiler')
 end

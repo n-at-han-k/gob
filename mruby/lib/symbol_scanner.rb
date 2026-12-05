@@ -58,12 +58,18 @@ def scan_mruby_gems
   prism_files.each { |rel| files << File.join(prism_root, rel) }
 
   nodes = []
-  files.each { |file| nodes << SyntaxTree.parse(File.read(file)) if File.file?(file) }
+  files.each do |file|
+    if File.file?(file)
+      nodes << SyntaxTree.parse(File.read(file))
+    end
+  end
 
   identifiers = []
   until nodes.empty?
     node = nodes.shift
-    next unless node.is_a?(SyntaxTree::Node)
+    unless node.is_a?(SyntaxTree::Node)
+      next
+    end
 
     case node
     in SyntaxTree::VarRef[value: SyntaxTree::Const[value: name]]
@@ -88,13 +94,19 @@ def scan_mruby_gems
   gems = []
 
   Dir.children(gems_dir).sort.each do |name|
-    next unless name.start_with?("mruby-") && File.directory?(File.join(gems_dir, name))
+    unless name.start_with?("mruby-") && File.directory?(File.join(gems_dir, name))
+      next
+    end
 
     paths = Dir[File.join(gems_dir, name, "**/*.{c,h,rb}")].reject { |path| path.include?("/test/") || path.include?("/bintest/") }
     source = paths.map { |path| File.read(path, mode: "rb") rescue "" }.join("\n")
-    next if source.empty?
+    if source.empty?
+      next
+    end
 
-    gems << name if identifiers.any? { |identifier| source.include?("\"#{identifier}\"") || source.include?(":#{identifier}") }
+    if identifiers.any? { |identifier| source.include?("\"#{identifier}\"") || source.include?(":#{identifier}") }
+      gems << name
+    end
   end
 
   $stderr.puts "scanned #{files.count { |file| File.file?(file) }} files; located #{gems.size} gems"
