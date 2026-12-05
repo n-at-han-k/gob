@@ -41,6 +41,16 @@
     };
     version = "0.30.0";
   };
+  diff-lcs = {
+    groups = ["default"];
+    platforms = [];
+    source = {
+      remotes = ["https://rubygems.org"];
+      sha256 = "0ykaa1sijm70kyvphh4zan34j6whx3x14ph49a31q2q2pw09idyv";
+      type = "gem";
+    };
+    version = "2.1.0";
+  };
   drb = {
     groups = ["default"];
     platforms = [];

@@ -4,6 +4,10 @@ require_relative "test_helper"
 require "open3"
 require "tmpdir"
 require "syntax_tree/go"
+require "minitest/reporters"
+require_relative "support/transpile_reporter"
+
+Minitest::Reporters.use! [Gob::TranspileReporter.new(color: true, location: true)]
 
 class BinaryTranspileTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
