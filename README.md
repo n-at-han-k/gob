@@ -100,12 +100,6 @@ To upgrade:
 sudo dnf upgrade gob
 ```
 
-## Nix
-
-```sh
-nix profile install github:n-at-han-k/gob
-```
-
 ## openSUSE/SUSE
 
 To install:
