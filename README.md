@@ -45,6 +45,23 @@ Commands:
 
 <hr>
 
+## Download
+
+Prebuilt binaries from the [latest release](https://github.com/n-at-han-k/gob/releases/latest):
+
+- [gob_linux_amd64](https://github.com/n-at-han-k/gob/releases/latest/download/gob_linux_amd64)
+- [gob_linux_arm64](https://github.com/n-at-han-k/gob/releases/latest/download/gob_linux_arm64)
+
+Debian/Ubuntu packages:
+
+- [gob_amd64.deb](https://github.com/n-at-han-k/gob/releases/latest/download/gob_amd64.deb)
+- [gob_arm64.deb](https://github.com/n-at-han-k/gob/releases/latest/download/gob_arm64.deb)
+
+Fedora/RHEL packages:
+
+- [gob_x86_64.rpm](https://github.com/n-at-han-k/gob/releases/latest/download/gob_x86_64.rpm)
+- [gob_aarch64.rpm](https://github.com/n-at-han-k/gob/releases/latest/download/gob_aarch64.rpm)
+
 ## Debian/Ubuntu
 
 To install:
@@ -129,22 +146,6 @@ To upgrade:
 sudo pacman -Sy gob
 ```
 
-## Download
-
-Prebuilt binaries from the [latest release](https://github.com/n-at-han-k/gob/releases/latest):
-
-- [gob_linux_amd64](https://github.com/n-at-han-k/gob/releases/latest/download/gob_linux_amd64)
-- [gob_linux_arm64](https://github.com/n-at-han-k/gob/releases/latest/download/gob_linux_arm64)
-
-Debian/Ubuntu packages:
-
-- [gob_amd64.deb](https://github.com/n-at-han-k/gob/releases/latest/download/gob_amd64.deb)
-- [gob_arm64.deb](https://github.com/n-at-han-k/gob/releases/latest/download/gob_arm64.deb)
-
-Fedora/RHEL packages:
-
-- [gob_x86_64.rpm](https://github.com/n-at-han-k/gob/releases/latest/download/gob_x86_64.rpm)
-- [gob_aarch64.rpm](https://github.com/n-at-han-k/gob/releases/latest/download/gob_aarch64.rpm)
 
 ## Projects using this
 
